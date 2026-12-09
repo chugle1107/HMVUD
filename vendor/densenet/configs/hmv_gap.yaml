@@ -1,0 +1,4 @@
+# Ablation HMVNet: bỏ gộp theo vùng tổn thương (dùng trung bình toàn ảnh).
+_base_: hmv_lesion.yaml
+name: hmv_gap
+model: {pool: gap}

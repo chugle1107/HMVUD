@@ -1,0 +1,5 @@
+# DenseNet-121: chỉ dùng kiến trúc (tự cài, khởi tạo ngẫu nhiên, KHÔNG pretrain/finetune).
+# Cùng công thức với a6_seg (ResNet-18) và hmv_* để so sánh trên fold 0.
+_base_: a6_seg.yaml
+name: dn121
+model: {arch: densenet121}

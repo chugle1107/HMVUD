@@ -1,0 +1,37 @@
+# E20 H = G nhưng pseudo-mask CHỈ cho ảnh soi da (ảnh lâm sàng giữ như E); 3 giai đoạn, so với E 384px. Biến thể CUỐI của mô hình 2.
+# Công thức E16 (dữ liệu đầy đủ, fold 0): 60@256 → 15@320 → 10@384.
+# micro_batches 2 ở 384/448px: tích lũy gradient (2×32) để vừa T4 16GB — batch hiệu dụng 64 như DermNet.
+name: e20_h
+model:
+  name: lgeffnet
+  seg_head: mid
+  mask_se_stages: []
+  attn_pool: false
+  mask_detach: false
+  alpha_init: 0.0
+  meta_hidden: 64
+  head_dropout: 0.3
+  stochastic_depth: 0.2
+data:
+  variant: '384'
+  vignette_p: 0.4
+  meta_dropout: 0.3
+  clinical_oversample: 2.0
+  fold: 0
+  pseudo_masks: masks_pseudo
+  pseudo_modality: dermoscopy  # E20 H: chỉ ảnh soi da (mask thật chỉ có ở soi da)
+  extra:
+  - extra
+  - extra_e13
+train:
+  epochs: 60
+  la_tau: 0.75
+  early_stop_patience: 10
+  seed: 42
+  stages:
+  - epochs: 60
+  - epochs: 15
+    img_size: 320
+  - epochs: 10
+    img_size: 384
+    micro_batches: 2

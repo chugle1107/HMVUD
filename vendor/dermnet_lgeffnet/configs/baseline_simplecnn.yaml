@@ -1,0 +1,4 @@
+# Baseline 1: CNN tự viết đơn giản, train từ đầu — mốc của "dự án CNN thông thường"
+name: baseline_simplecnn
+model:
+  name: simplecnn

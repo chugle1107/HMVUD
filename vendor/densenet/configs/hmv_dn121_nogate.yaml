@@ -1,0 +1,4 @@
+# Ablation: bỏ StatGate.
+_base_: hmv_dn121.yaml
+name: hmv_dn121_nogate
+model: {gate: none}

@@ -1,0 +1,4 @@
+# Ablation HMVNet: bỏ đa tỉ lệ (mọi nhánh dilation 1).
+_base_: hmv_lesion.yaml
+name: hmv_nodil
+model: {dilations: [1, 1]}

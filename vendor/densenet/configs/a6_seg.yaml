@@ -1,0 +1,4 @@
+# A6 = A5 + nhánh phân vùng phụ học từ mask (= công thức đầy đủ base.yaml).
+_base_: a5_meta.yaml
+name: a6_seg
+model: {seg_head: true}

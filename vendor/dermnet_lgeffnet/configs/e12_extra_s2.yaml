@@ -1,0 +1,46 @@
+# E12: e9_hires_s2 + data.extra (3982 ảnh SCC/AK/DF/VASC từ ISIC Archive, chỉ vào train). Đối chứng e9_hires_s2→e10_448_s2.
+name: e12_extra_s2
+model:
+  name: dermnet
+  backbone: res
+  dims:
+  - 64
+  - 128
+  - 256
+  - 512
+  depths:
+  - 2
+  - 2
+  - 2
+  - 2
+  stem: resnet
+  shortcut: conv
+  pool: avg
+  zero_init_res: false
+  final_bnrelu: false
+  se: false
+  multiscale: true
+  attn_blocks: 0
+  seg_head: true
+  attn_pool: true
+  meta_fusion: concat
+  drop_path: 0.0
+  head_dropout: 0.3
+data:
+  variant: '384'
+  vignette_p: 0.4
+  meta_dropout: 0.3
+  clinical_oversample: 2.0
+  fold: 0
+  extra: true
+train:
+  epochs: 60
+  la_tau: 0.75
+  early_stop_patience: 10
+  seed: 2
+  stages:
+  - epochs: 60
+  - epochs: 15
+    img_size: 320
+  - epochs: 10
+    img_size: 384

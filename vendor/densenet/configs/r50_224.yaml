@@ -1,0 +1,5 @@
+# Vòng 2 (kiến trúc / độ phân giải): công thức đầy đủ, train lâu hơn, ảnh 224.
+_base_: base.yaml
+name: r50_224
+model: {arch: resnet50}
+train: {epochs: 100, sizes: [[0.0, 160], [0.35, 192], [0.7, 224]], eval_size: 224}

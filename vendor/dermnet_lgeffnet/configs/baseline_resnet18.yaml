@@ -1,0 +1,4 @@
+# Baseline 2: ResNet-18 (torchvision, weights=None) train từ đầu
+name: baseline_resnet18
+model:
+  name: resnet18

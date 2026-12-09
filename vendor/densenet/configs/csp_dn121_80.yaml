@@ -1,0 +1,4 @@
+# CSPDenseNet-121 (cải tiến đã công bố), công thức 80 epoch như dn121_80 / hmv_dn121_80.
+_base_: csp_dn121.yaml
+name: csp_dn121_80
+train: {epochs: 80}

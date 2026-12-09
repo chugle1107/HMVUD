@@ -1,0 +1,4 @@
+# HMV-DenseNet bớt lớp + DropPath.
+_base_: hmv_dn121.yaml
+name: hmv_dn_short_dp
+model: {blocks: [6, 12, 16, 12], drop_path: 0.2}

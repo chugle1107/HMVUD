@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Nhóm (4 Mô Hình) — Phân Loại Tổn Thương Da 8 Lớp</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --safe: #059669;
+      --safe-bg: #ecfdf5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #0369a1 60%, #0d9488 100%);
+      color: #fff;
+      padding: 18px 26px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.16);
+    }
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.3rem; font-weight: 700; }
+    header p { margin: 3px 0 0; font-size: 0.85rem; opacity: 0.9; }
+    .pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    main {
+      max-width: 1360px;
+      margin: 22px auto;
+      padding: 0 18px 40px;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #f8fafc;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: #f0f9ff; }
+    .dropzone img {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 8px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 8px;
+    }
+    .sample-bar { display: flex; gap: 8px; margin-top: 10px; }
+    select, input[type="number"] {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; padding: 11px; font-size: 0.94rem; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-compare {
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      color: #fff;
+      width: 100%;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+    .btn-compare:hover { filter: brightness(1.06); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); white-space: nowrap; }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-sm { padding: 4px 10px; font-size: 0.76rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+    .field label { display: block; font-size: 0.74rem; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+    .section-sep { border-top: 1px solid var(--border); margin: 14px 0; padding-top: 12px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; margin: 10px 0 12px; }
+    .gt-banner {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 0.82rem;
+      color: #1e40af;
+      display: none;
+    }
+    .empty-state { text-align: center; padding: 72px 20px; color: var(--muted); }
+    .result-hero {
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .result-hero.malignant { background: var(--danger-bg); border-color: #fecaca; }
+    .result-hero.premalignant { background: var(--warn-bg); border-color: #fde68a; }
+    .result-hero.benign { background: var(--safe-bg); border-color: #a7f3d0; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge.malignant { background: var(--danger); color: #fff; }
+    .badge.premalignant { background: var(--warn); color: #fff; }
+    .badge.benign { background: var(--safe); color: #fff; }
+    .big-prob { font-size: 1.9rem; font-weight: 800; line-height: 1; }
+
+    /* 4-Model Comparison Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 720px) { .compare-grid { grid-template-columns: 1fr; } }
+    .model-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fcfdff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .model-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .model-title { font-weight: 700; font-size: 0.94rem; }
+    .model-sub { font-size: 0.73rem; color: var(--muted); }
+    .model-body {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    .model-body img {
+      width: 112px;
+      height: 112px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+    .mini-row {
+      display: grid;
+      grid-template-columns: 42px 1fr 44px;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      margin-top: 4px;
+    }
+    .prob-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 54px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+    .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-fill.malignant { background: var(--danger); }
+    .bar-fill.premalignant { background: var(--warn); }
+    .bar-fill.benign { background: var(--primary); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.72rem; color: var(--muted); }
+    .chip { background: #f1f5f9; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+    .chip.fast { background: #e0f2fe; color: #0369a1; }
+    .visuals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+    .vis-box { border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; background: #f8fafc; }
+    .vis-box img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; display: block; }
+    .vis-box span { display: block; margin-top: 6px; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+    .error-box {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      display: none;
+    }
+    footer { text-align: center; font-size: 0.77rem; color: var(--muted); padding: 0 20px 28px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Hệ Thống Phân Loại Tổn Thương Da — Demo 4 Mô Hình Nhóm</h1>
+        <p>Clin-MobileViT-S &nbsp;•&nbsp; DermNet (ResNet-18) &nbsp;•&nbsp; LG-EffNet E (EfficientNet-B2) &nbsp;•&nbsp; HMV-DenseNet-121 &nbsp;(Train 100% từ đầu, 8 lớp)</p>
+      </div>
+      <div class="pill">Thiết bị: {{ device }} &nbsp;|&nbsp; 4 Mô Hình + Ensemble</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT PANEL -->
+    <section class="card">
+      <h2>
+        1. Ảnh Tổn Thương Da
+        <button type="button" class="btn btn-outline btn-sm" onclick="resetForm()">Đặt lại</button>
+      </h2>
+
+      <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+        <input id="fileInput" type="file" accept="image/*" style="display:none" onchange="handleFileSelect(event)" />
+        <img id="previewImg" src="" alt="Preview" style="display:none" />
+        <div id="dropHint">
+          <strong>Nhấn để chọn ảnh</strong> hoặc kéo thả ảnh vào đây<br />
+          <span style="font-size:0.78rem;color:var(--muted)">JPG / PNG (ảnh soi da hoặc ảnh chụp thường)</span>
+        </div>
+      </div>
+
+      {% if has_dataset %}
+      <div class="sample-bar">
+        <select id="sampleClass" style="max-width: 145px;">
+          <option value="ALL">Ngẫu nhiên (8 lớp)</option>
+          {% for c in classes %}
+          <option value="{{ c }}">{{ c }} — {{ class_info[c].en }}</option>
+          {% endfor %}
+        </select>
+        <button type="button" class="btn btn-outline" style="flex:1" onclick="loadRandomSample()">
+          🎲 Lấy ảnh mẫu (Val Fold 0)
+        </button>
+      </div>
+      {% endif %}
+
+      <div id="gtBanner" class="gt-banner"></div>
+
+      <div class="section-sep">
+        <h2>2. Thông Tin Lâm Sàng (Metadata)</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="modality">Loại ảnh</label>
+            <select id="modality">
+              <option value="dermoscopy">Soi da (Dermoscopy)</option>
+              <option value="clinical">Ảnh chụp thường (Clinical)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="age">Tuổi bệnh nhân</label>
+            <input id="age" type="number" min="0" max="110" placeholder="Để trống nếu không rõ" />
+          </div>
+          <div class="field">
+            <label for="sex">Giới tính</label>
+            <select id="sex">
+              <option value="unknown">Không rõ (unknown)</option>
+              <option value="male">Nam (male)</option>
+              <option value="female">Nữ (female)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fitzpatrick">Loại da Fitzpatrick</label>
+            <select id="fitzpatrick">
+              <option value="">Không rõ</option>
+              <option value="1">Type I</option>
+              <option value="2">Type II</option>
+              <option value="3">Type III</option>
+              <option value="4">Type IV</option>
+              <option value="5">Type V</option>
+              <option value="6">Type VI</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:9px;">
+          <label for="site">Vị trí tổn thương</label>
+          <select id="site">
+            <option value="unknown">Không rõ (unknown)</option>
+            {% for s in site_categories %}
+              {% if s != "unknown" %}<option value="{{ s }}">{{ s }}</option>{% endif %}
+            {% endfor %}
+          </select>
+        </div>
+
+        <div style="margin-top:9px;">
+          <label style="display:block;font-size:0.74rem;font-weight:600;color:var(--muted);margin-bottom:4px;">Triệu chứng lâm sàng</label>
+          <div class="grid-3">
+            {% set sym_labels = {"itch": "Ngứa", "grew": "To lên", "hurt": "Đau", "changed": "Đổi màu/dạng", "bleed": "Chảy máu", "elevation": "Gồ lên"} %}
+            {% for s in symptom_cols %}
+            <div class="field">
+              <label for="sym_{{ s }}">{{ sym_labels[s] }}</label>
+              <select id="sym_{{ s }}">
+                <option value="-1">Không rõ</option>
+                <option value="0">Không</option>
+                <option value="1">Có</option>
+              </select>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="section-sep">
+        <label class="toggle-row">
+          <span>Bật TTA×8 (Xoay/lật 8 góc — chậm hơn ~8 lần)</span>
+          <input id="useTta" type="checkbox" />
+        </label>
+
+        <button id="btnCompare" type="button" class="btn btn-compare" onclick="runPredict('compare_all')">
+          ⚡ So Sánh Cả 4 Mô Hình + Ensemble
+        </button>
+
+        <div style="display:flex;gap:8px;margin-top:9px;">
+          <select id="singleModel" style="flex:1;">
+            {% for m in models %}
+            <option value="{{ m.id }}">{{ m.name }} ({{ m.img_size }}px)</option>
+            {% endfor %}
+          </select>
+          <button id="btnSingle" type="button" class="btn btn-outline" onclick="runPredict('single')">
+            Chạy riêng 1 model
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL -->
+    <section class="card">
+      <h2 id="resultHeader">Kết Quả Phân Tích</h2>
+      <div id="errorBox" class="error-box"></div>
+
+      <div id="emptyState" class="empty-state">
+        <div style="font-size:2.5rem;margin-bottom:8px;">🩺</div>
+        <strong>Sẵn sàng demo cả 4 mô hình của nhóm</strong>
+        <p style="font-size:0.86rem;max-width:460px;margin:8px auto 0;">
+          Chọn ảnh tổn thương da (hoặc bấm <strong>"Lấy ảnh mẫu (Val Fold 0)"</strong>), sau đó bấm
+          <strong>"⚡ So Sánh Cả 4 Mô Hình + Ensemble"</strong> để xem trực diện dự đoán, bản đồ phân vùng và tốc độ suy luận của cả 4 kiến trúc.
+        </p>
+      </div>
+
+      <div id="resultPanel" style="display:none;">
+        <!-- HERO (Ensemble in compare_all, or Single model top-1) -->
+        <div id="resultHero" class="result-hero">
+          <div>
+            <span id="heroLabel" style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);"></span>
+            <div style="margin-top:4px;"><span id="riskBadge" class="badge"></span></div>
+            <h3 id="topTitle" style="margin:6px 0 2px;font-size:1.2rem;"></h3>
+            <div id="topDesc" style="font-size:0.84rem;color:var(--muted);"></div>
+          </div>
+          <div style="text-align:right;">
+            <div id="topProb" class="big-prob"></div>
+            <div id="topSub" style="font-size:0.76rem;color:var(--muted);">Độ tin cậy</div>
+          </div>
+        </div>
+
+        <div id="gtCompare" style="display:none;margin-bottom:14px;padding:10px 12px;border-radius:10px;font-size:0.85rem;font-weight:600;"></div>
+
+        <!-- 4-MODEL COMPARISON GRID -->
+        <div id="compareSection" style="display:none;">
+          <h3 style="margin:0 0 10px;font-size:0.95rem;">So sánh trực diện 4 mô hình (cùng 1 ảnh &amp; metadata)</h3>
+          <div id="compareGrid" class="compare-grid"></div>
+        </div>
+
+        <!-- PROBABILITY BARS -->
+        <h3 id="barsTitle" style="margin:0 0 10px;font-size:0.95rem;">Phân bố xác suất 8 lớp</h3>
+        <div id="probBars"></div>
+
+        <!-- SINGLE-MODEL VISUALS -->
+        <div id="singleVisuals" class="section-sep" style="display:none;">
+          <h3 style="margin:0 0 6px;font-size:0.95rem;">Tiền xử lý &amp; Bản đồ phân vùng tổn thương</h3>
+          <div class="visuals-grid">
+            <div class="vis-box"><img id="visOrig" src="" alt="Original" /><span>Ảnh gốc (192×192)</span></div>
+            <div class="vis-box"><img id="visSog" src="" alt="Shades of Gray" /><span>Shades of Gray</span></div>
+            <div class="vis-box"><img id="visMask" src="" alt="Mask" /><span>Vùng tổn thương dự đoán</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    ⚠️ <strong>Lưu ý học thuật:</strong> Ứng dụng phục vụ demo đồ án môn học, <strong>không thay thế</strong> chẩn đoán của bác sĩ chuyên khoa da liễu.
+  </footer>
+
+  <script>
+    let selectedFile = null;
+    let currentSampleId = "";
+    let currentGroundTruth = null;
+
+    const dropzone = document.getElementById("dropzone");
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) setUploadedFile(e.dataTransfer.files[0]);
+    });
+
+    function handleFileSelect(e) {
+      if (e.target.files && e.target.files[0]) setUploadedFile(e.target.files[0]);
+    }
+
+    function setUploadedFile(file) {
+      selectedFile = file;
+      currentSampleId = "";
+      currentGroundTruth = null;
+      document.getElementById("gtBanner").style.display = "none";
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = document.getElementById("previewImg");
+        img.src = ev.target.result;
+        img.style.display = "block";
+        document.getElementById("dropHint").innerHTML = `<span style="font-size:0.78rem;color:var(--muted)">Đã chọn: ${file.name} (nhấn để đổi)</span>`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function loadRandomSample() {
+      hideError();
+      const cls = document.getElementById("sampleClass").value;
+      try {
+        const res = await fetch(`/api/random_sample?class_name=${encodeURIComponent(cls)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Lỗi lấy ảnh mẫu");
+
+        selectedFile = null;
+        document.getElementById("fileInput").value = "";
+        currentSampleId = data.sample_id;
+        currentGroundTruth = data.ground_truth;
+
+        const img = document.getElementById("previewImg");
+        img.src = data.preview_url;
+        img.style.display = "block";
+        document.getElementById("dropHint").innerHTML = `<span style="font-size:0.78rem;color:var(--muted)">Ảnh mẫu: <strong>${data.sample_id}</strong> (${data.source})</span>`;
+
+        const m = data.metadata;
+        document.getElementById("modality").value = m.modality || "dermoscopy";
+        document.getElementById("age").value = m.age || "";
+        document.getElementById("sex").value = m.sex || "unknown";
+        document.getElementById("site").value = m.site || "unknown";
+        document.getElementById("fitzpatrick").value = m.fitzpatrick || "";
+        for (const s of ["itch", "grew", "hurt", "changed", "bleed", "elevation"]) {
+          document.getElementById(`sym_${s}`).value = m[s] ?? "-1";
+        }
+
+        const gt = data.ground_truth;
+        const gtBanner = document.getElementById("gtBanner");
+        gtBanner.innerHTML = `🎯 <strong>Nhãn thật (Val Fold 0):</strong> ${gt.code} — ${gt.vi} (${gt.en})`;
+        gtBanner.style.display = "block";
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    function resetForm() {
+      selectedFile = null;
+      currentSampleId = "";
+      currentGroundTruth = null;
+      document.getElementById("fileInput").value = "";
+      document.getElementById("previewImg").style.display = "none";
+      document.getElementById("dropHint").innerHTML = `<strong>Nhấn để chọn ảnh</strong> hoặc kéo thả ảnh vào đây<br /><span style="font-size:0.78rem;color:var(--muted)">JPG / PNG (ảnh soi da hoặc ảnh chụp thường)</span>`;
+      document.getElementById("gtBanner").style.display = "none";
+      document.getElementById("modality").value = "dermoscopy";
+      document.getElementById("age").value = "";
+      document.getElementById("sex").value = "unknown";
+      document.getElementById("site").value = "unknown";
+      document.getElementById("fitzpatrick").value = "";
+      for (const s of ["itch", "grew", "hurt", "changed", "bleed", "elevation"]) {
+        document.getElementById(`sym_${s}`).value = "-1";
+      }
+      document.getElementById("resultPanel").style.display = "none";
+      document.getElementById("emptyState").style.display = "block";
+      hideError();
+    }
+
+    async function runPredict(mode) {
+      hideError();
+      if (!selectedFile && !currentSampleId) {
+        showError("Vui lòng chọn một ảnh hoặc bấm 'Lấy ảnh mẫu (Val Fold 0)' trước.");
+        return;
+      }
+
+      const b1 = document.getElementById("btnCompare");
+      const b2 = document.getElementById("btnSingle");
+      b1.disabled = true; b2.disabled = true;
+      b1.textContent = mode === "compare_all" ? "⏳ Đang chạy cả 4 mô hình (lần đầu nạp checkpoint)..." : "⚡ So Sánh Cả 4 Mô Hình + Ensemble";
+
+      const fd = new FormData();
+      if (selectedFile) fd.append("image", selectedFile);
+      if (currentSampleId) fd.append("sample_id", currentSampleId);
+      fd.append("mode", mode);
+      fd.append("model_id", document.getElementById("singleModel").value);
+      fd.append("use_tta", document.getElementById("useTta").checked ? "true" : "false");
+      fd.append("modality", document.getElementById("modality").value);
+      fd.append("age", document.getElementById("age").value);
+      fd.append("sex", document.getElementById("sex").value);
+      fd.append("site", document.getElementById("site").value);
+      fd.append("fitzpatrick", document.getElementById("fitzpatrick").value);
+      for (const s of ["itch", "grew", "hurt", "changed", "bleed", "elevation"]) {
+        fd.append(s, document.getElementById(`sym_${s}`).value);
+      }
+
+      try {
+        const res = await fetch("/api/predict", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Lỗi dự đoán");
+        renderResult(data);
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        b1.disabled = false; b2.disabled = false;
+        b1.textContent = "⚡ So Sánh Cả 4 Mô Hình + Ensemble";
+      }
+    }
+
+    function renderResult(data) {
+      document.getElementById("emptyState").style.display = "none";
+      document.getElementById("resultPanel").style.display = "block";
+
+      const isCompare = data.mode === "compare_all" && data.ensemble;
+      const heroData = isCompare ? data.ensemble : data.models[0];
+      const top = heroData.top_class;
+
+      const hero = document.getElementById("resultHero");
+      hero.className = `result-hero ${top.risk}`;
+      document.getElementById("heroLabel").textContent = isCompare
+        ? `🏆 Kết Quả Tổng Hợp Ensemble (Trung bình 4 mô hình — Tổng ${data.ensemble.total_ms} ms)`
+        : `🔬 Kết Quả Mô Hình: ${data.models[0].name} (${data.models[0].inference_ms} ms)`;
+
+      const badge = document.getElementById("riskBadge");
+      badge.className = `badge ${top.risk}`;
+      badge.textContent = top.risk_vi;
+
+      document.getElementById("topTitle").textContent = `${top.code} — ${top.vi} (${top.en})`;
+      document.getElementById("topDesc").textContent = top.desc;
+      document.getElementById("topProb").textContent = `${top.prob.toFixed(1)}%`;
+
+      const gtCompare = document.getElementById("gtCompare");
+      if (currentGroundTruth) {
+        const isCorrect = top.code === currentGroundTruth.code;
+        gtCompare.style.display = "block";
+        gtCompare.style.background = isCorrect ? "#ecfdf5" : "#fef2f2";
+        gtCompare.style.color = isCorrect ? "#065f46" : "#991b1b";
+        gtCompare.style.border = `1px solid ${isCorrect ? "#a7f3d0" : "#fecaca"}`;
+        gtCompare.innerHTML = isCorrect
+          ? `✅ ${isCompare ? "Ensemble 4 mô hình" : data.models[0].short_name} dự đoán CHÍNH XÁC nhãn thật (${currentGroundTruth.code} — ${currentGroundTruth.vi})`
+          : `❌ Lệch so với nhãn thật: Nhãn thật là <strong>${currentGroundTruth.code} — ${currentGroundTruth.vi}</strong>`;
+      } else {
+        gtCompare.style.display = "none";
+      }
+
+      const compareSec = document.getElementById("compareSection");
+      const singleVis = document.getElementById("singleVisuals");
+
+      if (isCompare) {
+        compareSec.style.display = "block";
+        singleVis.style.display = "none";
+        document.getElementById("barsTitle").textContent = "Phân bố xác suất 8 lớp (Ensemble trung bình 4 mô hình)";
+
+        const fastestMs = Math.min(...data.models.map(m => m.inference_ms));
+        const grid = document.getElementById("compareGrid");
+        grid.innerHTML = data.models.map(m => {
+          const mt = m.top_class;
+          const gtMark = currentGroundTruth
+            ? (mt.code === currentGroundTruth.code ? " ✅" : " ❌")
+            : "";
+          const isFastest = m.inference_ms === fastestMs;
+          const top3 = m.predictions.slice(0, 3).map(p => `
+            <div class="mini-row">
+              <strong>${p.code}</strong>
+              <div class="bar-track"><div class="bar-fill ${p.risk}" style="width:${Math.max(p.prob, 2)}%"></div></div>
+              <div style="text-align:right">${p.prob.toFixed(1)}%</div>
+            </div>
+          `).join("");
+
+          return `
+            <div class="model-card" style="border-top: 3px solid ${m.color};">
+              <div class="model-card-header">
+                <div>
+                  <div class="model-title">${m.name}</div>
+                  <div class="model-sub">${m.backbone}</div>
+                </div>
+                <span class="badge ${mt.risk}">${mt.code} ${mt.prob.toFixed(1)}%${gtMark}</span>
+              </div>
+              <div class="model-body">
+                <img src="${m.mask_overlay || data.visuals.original}" alt="${m.short_name} mask" title="Bản đồ phân vùng tổn thương của ${m.short_name}" />
+                <div>
+                  <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px;">${mt.vi}</div>
+                  ${top3}
+                </div>
+              </div>
+              <div class="chip-row">
+                <span class="chip">${m.params_m}M params</span>
+                <span class="chip">${m.img_size}×${m.img_size}px</span>
+                <span class="chip ${isFastest ? "fast" : ""}">⏱ ${m.inference_ms} ms${isFastest ? " (Nhanh nhất)" : ""}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        compareSec.style.display = "none";
+        singleVis.style.display = "block";
+        document.getElementById("barsTitle").textContent = `Phân bố xác suất 8 lớp — ${data.models[0].name}`;
+        document.getElementById("visOrig").src = data.visuals.original;
+        document.getElementById("visSog").src = data.visuals.sog;
+        document.getElementById("visMask").src = data.models[0].mask_overlay || data.visuals.original;
+      }
+
+      document.getElementById("probBars").innerHTML = heroData.predictions.map(p => `
+        <div class="prob-row" title="${p.vi} (${p.en})">
+          <strong>${p.code}</strong>
+          <div>
+            <div style="font-size:0.74rem;color:var(--muted);margin-bottom:2px;">${p.vi}</div>
+            <div class="bar-track"><div class="bar-fill ${p.risk}" style="width:${Math.max(p.prob, 1.2)}%"></div></div>
+          </div>
+          <div style="text-align:right;font-weight:600;">${p.prob.toFixed(1)}%</div>
+        </div>
+      `).join("");
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("errorBox");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+    function hideError() {
+      document.getElementById("errorBox").style.display = "none";
+    }
+  </script>
+</body>
+</html>

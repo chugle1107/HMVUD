@@ -1,0 +1,4 @@
+# Mốc so sánh: ResNet-18 (tự cài) với đúng công thức của final_hmv, chạy đủ 5 fold để so sánh mean ± std.
+_base_: a6_seg.yaml
+name: final_r18
+train: {epochs: 80, sizes: [[0.0, 160], [0.5, 192]], eval_size: 192}

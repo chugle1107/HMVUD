@@ -1,0 +1,36 @@
+# Cấu hình mặc định — các file thí nghiệm chỉ ghi đè phần khác biệt.
+name: base
+
+data:
+  root: auto            # auto: data/processed (local) hoặc /kaggle/input/... (Kaggle)
+  variant: "384"        # "384" (bản gốc) | "288" (vuông 288×288, nhanh hơn ~2 lần — dùng cho ablation)
+  fold: 0               # fold dùng làm validation (0-4)
+  img_size: 256
+  color_constancy: true # Shades of Gray (p=6)
+  vignette_p: 0.0       # xác suất thêm viền tối ngẫu nhiên (chống học tắt theo góc đen)
+  num_workers: 4
+  debug_limit: 0        # >0: chỉ lấy N ảnh để chạy thử
+
+model:
+  name: resnet18
+
+train:
+  epochs: 100
+  batch_size: 64
+  lr: 0.002
+  weight_decay: 0.05
+  warmup_epochs: 3
+  loss: la              # ce | wce | la (logit-adjusted)
+  la_tau: 1.0
+  label_smoothing: 0.1
+  ema_decay: 0.999
+  amp: true
+  channels_last: false  # bật làm chậm ~6x trên GPU Turing (T4, RTX 3050) — đã đo 22/11
+  grad_clip: 5.0
+  seed: 42
+  time_budget_h: 11.0   # phiên Kaggle tối đa 12h
+  early_stop_patience: 0  # >0: dừng giai đoạn khi N epoch liền không cải thiện bacc
+  early_stop_start: 0.7    # chỉ xét dừng sớm sau 70% số epoch của giai đoạn (lịch lr cosine)
+  # stages:             # (tùy chọn) nhiều giai đoạn; giai đoạn sau nạp best.pt, lr mặc định ×0.2
+  #   - {epochs: 40}
+  #   - {epochs: 15, lr: 0.0004, img_size: 320}

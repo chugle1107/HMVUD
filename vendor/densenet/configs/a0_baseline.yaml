@@ -1,0 +1,8 @@
+# A0: ResNet-18 từ đầu, chỉ ảnh gốc, CE có trọng số lớp, augmentation cơ bản (crop + lật).
+_base_: base.yaml
+name: a0_baseline
+data: {use_extra: false}
+model: {use_meta: false, seg_head: false}
+train: {epochs: 50}
+loss: {type: weighted_ce, label_smoothing: 0.0}
+aug: {rotate: false, brightness: 0.0, contrast: 0.0, saturation: 0.0, hue: 0.0, vignette_p: 0.0, mix_p: 0.0}

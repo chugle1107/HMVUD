@@ -1,0 +1,46 @@
+# E9 (fold 0, công thức final_dn: 384 data, 60ep 256px → 15ep 320px), seed 2
+# + CutMix/MixUp với 100 epoch giai đoạn 1 (trộn ảnh thường cần train lâu hơn)
+name: e9_mix_long_s2
+model:
+  name: dermnet
+  backbone: res
+  dims:
+  - 64
+  - 128
+  - 256
+  - 512
+  depths:
+  - 2
+  - 2
+  - 2
+  - 2
+  stem: resnet
+  shortcut: conv
+  pool: avg
+  zero_init_res: false
+  final_bnrelu: false
+  se: false
+  multiscale: true
+  attn_blocks: 0
+  seg_head: true
+  attn_pool: true
+  meta_fusion: concat
+  drop_path: 0.0
+  head_dropout: 0.3
+data:
+  variant: '384'
+  vignette_p: 0.4
+  meta_dropout: 0.3
+  clinical_oversample: 2.0
+  fold: 0
+train:
+  epochs: 60
+  la_tau: 0.75
+  early_stop_patience: 10
+  seed: 2
+  stages:
+  - epochs: 100
+  - epochs: 15
+    img_size: 320
+    mix_p: 0.0
+  mix_p: 0.5

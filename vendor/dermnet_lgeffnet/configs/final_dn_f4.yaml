@@ -1,0 +1,31 @@
+# MÔ HÌNH CUỐI — DermNet (nền residual + đa tỉ lệ + phân vùng + attention pooling + metadata), fold 4
+# Dữ liệu bản 384; giai đoạn 1: 60 epoch 256px; giai đoạn 2: nạp best.pt, lr ×0.2, 15 epoch 320px.
+name: final_dn
+model:
+  name: dermnet
+  backbone: res
+  dims: [64, 128, 256, 512]
+  depths: [2, 2, 2, 2]
+  stem: resnet
+  shortcut: conv
+  pool: avg
+  zero_init_res: false
+  final_bnrelu: false
+  se: false
+  multiscale: true
+  attn_blocks: 0
+  seg_head: true
+  attn_pool: true
+  meta_fusion: concat
+  drop_path: 0.0
+  head_dropout: 0.3
+data: {variant: '384', vignette_p: 0.4, meta_dropout: 0.3, clinical_oversample: 2.0,
+  fold: 4}
+train:
+  epochs: 60
+  la_tau: 0.75
+  early_stop_patience: 10
+  seed: 42
+  stages:
+  - {epochs: 60}
+  - {epochs: 15, img_size: 320}

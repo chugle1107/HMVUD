@@ -1,0 +1,4 @@
+# DenseNet-121 với công thức train dài (80 epoch) như final_hmv / final_r18.
+_base_: dn121.yaml
+name: dn121_80
+train: {epochs: 80}

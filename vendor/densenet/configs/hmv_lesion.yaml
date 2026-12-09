@@ -1,0 +1,5 @@
+# HMVNet (kiến trúc tự thiết kế) + gộp đặc trưng theo vùng tổn thương. Cùng công thức train với a6_seg (ResNet-18)
+# để so sánh công bằng.
+_base_: a6_seg.yaml
+name: hmv_lesion
+model: {arch: hmvnet, pool: lesion, dilations: [1, 2], gate: stat}

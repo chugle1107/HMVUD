@@ -1,0 +1,54 @@
+# Cấu hình đầy đủ (công thức cuối). Các file a*.yaml là chuỗi ablation thêm dần từng thành phần.
+name: base
+seed: 42
+data:
+  cache_dir: data/cache_256     # tạo bằng prepare_cache.py
+  use_extra: true               # thêm ảnh split extra + extra_e13 vào train (validation/test luôn chỉ ảnh gốc)
+  num_workers: 4
+model:
+  arch: resnet18                # resnet18 | resnet26 | resnet34 | resnet50 (tự cài, khởi tạo ngẫu nhiên)
+  width: 64
+  se: true
+  drop_rate: 0.3
+  use_meta: true
+  meta_hidden: 128
+  seg_head: true                # nhánh phân vùng phụ, học từ mask (chỉ lúc train)
+train:
+  epochs: 60
+  batch_size: 128
+  lr: 2.0e-3
+  weight_decay: 0.05
+  warmup_epochs: 3
+  min_lr_ratio: 0.01
+  amp: true
+  channels_last: true
+  ema_decay: 0.9995
+  grad_clip: 5.0
+  sizes: [[0.0, 160], [0.5, 192]]   # progressive resize: [tỉ lệ epoch bắt đầu, kích thước]
+  eval_size: 192
+  eval_every: 1
+  max_hours: 11.0
+loss:
+  type: logit_adjusted          # ce | weighted_ce | logit_adjusted
+  tau: 1.0
+  label_smoothing: 0.1
+  class_weight_power: 1.0       # chỉ dùng với weighted_ce
+  seg_weight: 0.3
+sampler:
+  power: 0.0                    # 0 = xáo trộn thường; 0.5 = lấy mẫu ∝ tần suất^-0.5; 1 = cân bằng hoàn toàn
+aug:
+  scale: [0.35, 1.0]
+  ratio: [0.75, 1.333]
+  rotate: true
+  hflip: true
+  vflip: true
+  brightness: 0.2
+  contrast: 0.2
+  saturation: 0.2
+  hue: 0.03
+  vignette_p: 0.3
+  mix_p: 0.5
+  mixup_alpha: 0.4
+  cutmix_alpha: 1.0
+  meta_dropout: 0.3
+  meta_field_dropout: 0.1

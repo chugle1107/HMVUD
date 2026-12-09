@@ -1,0 +1,4 @@
+# Mô hình cải tiến đã công bố: CSPDenseNet-121 (Wang et al. 2020). Tự cài, khởi tạo ngẫu nhiên. Cùng công thức dn121.
+_base_: dn121.yaml
+name: csp_dn121
+model: {arch: cspdensenet121}

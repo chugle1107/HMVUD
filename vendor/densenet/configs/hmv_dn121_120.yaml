@@ -1,0 +1,4 @@
+# Thử nghiệm cải thiện: HMV-DenseNet train 120 epoch (mô hình nhóm hưởng lợi từ train dài hơn mô hình gốc).
+_base_: hmv_dn121_80.yaml
+name: hmv_dn121_120
+train: {epochs: 120}

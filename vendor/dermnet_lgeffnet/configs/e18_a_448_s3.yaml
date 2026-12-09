@@ -1,0 +1,38 @@
+# E18 A — EfficientNet-B2 gốc + metadata (đối chứng cùng họ), seed 3.
+# Công thức E16 (dữ liệu đầy đủ, fold 0): 60@256 → 15@320 → 10@384 → 10@448 (dữ liệu bản 512; chạy tiếp từ best.pt của e18_a_s3 bằng prep_stage3.py).
+# micro_batches 2 ở 384/448px: tích lũy gradient (2×32) để vừa T4 16GB — batch hiệu dụng 64 như DermNet.
+name: e18_a_448_s3
+model:
+  name: lgeffnet
+  seg_head: none
+  mask_se_stages: []
+  attn_pool: false
+  mask_detach: false
+  alpha_init: 0.0
+  meta_hidden: 64
+  head_dropout: 0.3
+  stochastic_depth: 0.2
+data:
+  variant: '512'
+  vignette_p: 0.4
+  meta_dropout: 0.3
+  clinical_oversample: 2.0
+  fold: 0
+  extra:
+  - extra
+  - extra_e13
+train:
+  epochs: 60
+  la_tau: 0.75
+  early_stop_patience: 10
+  seed: 3
+  stages:
+  - epochs: 60
+  - epochs: 15
+    img_size: 320
+  - epochs: 10
+    img_size: 384
+    micro_batches: 2
+  - epochs: 10
+    img_size: 448
+    micro_batches: 2

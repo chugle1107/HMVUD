@@ -1,0 +1,6 @@
+# E5 ablation: DermNet v2 bỏ SE + đa tỉ lệ + attention block (backbone residual thuần, giữ phân vùng + attention pooling + metadata)
+name: e5_dnv2_plainblocks
+model: {name: dermnet, backbone: res, dims: [64, 128, 256, 512], depths: [2, 2, 2, 2], se: false, multiscale: false,
+        attn_blocks: 0, seg_head: true, attn_pool: true, meta_fusion: concat, drop_path: 0.05}
+data: {variant: "288", vignette_p: 0.4, meta_dropout: 0.3, clinical_oversample: 2.0}
+train: {epochs: 60, la_tau: 0.75, early_stop_patience: 10}

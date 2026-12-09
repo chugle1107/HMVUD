@@ -1,0 +1,4 @@
+# A2 = A1 + ảnh bổ sung (extra + extra_e13) vào train.
+_base_: a1_aug.yaml
+name: a2_extra
+data: {use_extra: true}

@@ -1,0 +1,8 @@
+# ResNet-18 + viền tối ngẫu nhiên + giảm mức bù lớp hiếm (tau 0.75) → so với r18_vignette_tau1
+name: r18_vignette_tau075
+model:
+  name: resnet18
+data:
+  vignette_p: 0.4
+train:
+  la_tau: 0.75

@@ -1,0 +1,5 @@
+# Mô hình cuối: HMVNet (biến thể tốt nhất trên validation fold 0 = hmv_nodil), train dài hơn (80 epoch):
+# vòng 2 cho thấy train lâu hơn ở 192 px tăng bacc (~0.68 -> ~0.70), còn giai đoạn 224 px không giúp.
+_base_: hmv_nodil.yaml
+name: final_hmv
+train: {epochs: 80, sizes: [[0.0, 160], [0.5, 192]], eval_size: 192}

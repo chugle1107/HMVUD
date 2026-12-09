@@ -1,0 +1,8 @@
+# ResNet-18 + viền tối ngẫu nhiên (chống học tắt góc đen), tau giữ 1.0 → so với baseline_resnet18
+name: r18_vignette_tau1
+model:
+  name: resnet18
+data:
+  vignette_p: 0.4
+train:
+  la_tau: 1.0

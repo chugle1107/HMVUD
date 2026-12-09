@@ -1,0 +1,4 @@
+# Ablation: bỏ gộp theo vùng tổn thương.
+_base_: hmv_dn121.yaml
+name: hmv_dn121_gap
+model: {pool: gap}

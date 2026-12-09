@@ -1,0 +1,4 @@
+# HMV-DenseNet bớt lớp: block 3/4 từ 24/16 xuống 16/12 dense layer (ít tham số, ít overfit, nhanh hơn).
+_base_: hmv_dn121.yaml
+name: hmv_dn_short
+model: {blocks: [6, 12, 16, 12]}

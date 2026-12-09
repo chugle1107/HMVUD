@@ -1,0 +1,4 @@
+# A3 = A2, đổi loss: logit-adjusted CE + label smoothing thay cho CE có trọng số.
+_base_: a2_extra.yaml
+name: a3_la
+loss: {type: logit_adjusted, label_smoothing: 0.1}

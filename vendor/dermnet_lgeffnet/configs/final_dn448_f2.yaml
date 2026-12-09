@@ -1,0 +1,47 @@
+# DermNet + giai đoạn 4 ở 448px (E10 đạt luật 23/11 17:53), dữ liệu bản 512, chạy tiếp từ best.pt của final_dn384_f2.
+name: final_dn448
+model:
+  name: dermnet
+  backbone: res
+  dims:
+  - 64
+  - 128
+  - 256
+  - 512
+  depths:
+  - 2
+  - 2
+  - 2
+  - 2
+  stem: resnet
+  shortcut: conv
+  pool: avg
+  zero_init_res: false
+  final_bnrelu: false
+  se: false
+  multiscale: true
+  attn_blocks: 0
+  seg_head: true
+  attn_pool: true
+  meta_fusion: concat
+  drop_path: 0.0
+  head_dropout: 0.3
+data:
+  variant: '512'
+  vignette_p: 0.4
+  meta_dropout: 0.3
+  clinical_oversample: 2.0
+  fold: 2
+train:
+  epochs: 60
+  la_tau: 0.75
+  early_stop_patience: 10
+  seed: 42
+  stages:
+  - epochs: 60
+  - epochs: 15
+    img_size: 320
+  - epochs: 10
+    img_size: 384
+  - epochs: 10
+    img_size: 448

@@ -1,0 +1,26 @@
+# E16-R18 (luật 7): ResNet-18 + metadata, final_r18_448_f0 + toàn bộ dữ liệu bổ sung, seed 2. So với E16 (DermNet) cùng seed.
+name: e16_r18_448_s2
+model:
+  name: resnet18meta
+data:
+  variant: '512'
+  vignette_p: 0.4
+  meta_dropout: 0.3
+  clinical_oversample: 2.0
+  fold: 0
+  extra:
+  - extra
+  - extra_e13
+train:
+  epochs: 60
+  la_tau: 0.75
+  early_stop_patience: 10
+  seed: 2
+  stages:
+  - epochs: 60
+  - epochs: 15
+    img_size: 320
+  - epochs: 10
+    img_size: 384
+  - epochs: 10
+    img_size: 448

@@ -1,0 +1,13 @@
+# ĐỐI CHỨNG CUỐI — ResNet-18 (thư viện, từ đầu) + metadata, CÙNG công thức với final_dn, fold 0
+name: final_r18
+model: {name: resnet18meta}
+data: {variant: '384', vignette_p: 0.4, meta_dropout: 0.3, clinical_oversample: 2.0,
+  fold: 0}
+train:
+  epochs: 60
+  la_tau: 0.75
+  early_stop_patience: 10
+  seed: 42
+  stages:
+  - {epochs: 60}
+  - {epochs: 15, img_size: 320}

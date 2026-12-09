@@ -1,0 +1,4 @@
+# Ablation HMVNet: bỏ cổng kênh thống kê (StatGate).
+_base_: hmv_lesion.yaml
+name: hmv_nogate
+model: {gate: none}

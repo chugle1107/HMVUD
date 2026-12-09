@@ -1,0 +1,5 @@
+# A6b = A6 nhưng xử lý mất cân bằng bằng lấy mẫu (tần suất^-0.5) + CE thường, thay cho logit-adjusted.
+_base_: a6_seg.yaml
+name: a6b_sampler
+loss: {type: ce}
+sampler: {power: 0.5}

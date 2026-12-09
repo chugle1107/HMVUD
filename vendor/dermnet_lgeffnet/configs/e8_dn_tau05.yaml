@@ -1,0 +1,22 @@
+# E8: DermNet cuối (e7_dn_final, 0.627) + logit-adjusted tau 0.5 (bớt đoán thừa lớp hiếm như DF)
+name: e8_dn_tau05
+model:
+  name: dermnet
+  backbone: res
+  dims: [64, 128, 256, 512]
+  depths: [2, 2, 2, 2]
+  stem: resnet
+  shortcut: conv
+  pool: avg
+  zero_init_res: false
+  final_bnrelu: false
+  se: false
+  multiscale: true
+  attn_blocks: 0
+  seg_head: true
+  attn_pool: true
+  meta_fusion: concat
+  drop_path: 0.0
+  head_dropout: 0.3
+data: {variant: '288', vignette_p: 0.4, meta_dropout: 0.3, clinical_oversample: 2.0}
+train: {epochs: 60, la_tau: 0.5, early_stop_patience: 10, seed: 42}

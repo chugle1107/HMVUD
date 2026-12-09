@@ -1,0 +1,4 @@
+# A4 = A3 + MixUp/CutMix.
+_base_: a3_la.yaml
+name: a4_mix
+aug: {mix_p: 0.5}

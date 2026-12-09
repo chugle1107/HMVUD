@@ -1,0 +1,5 @@
+# Lặp lại e4_r18_meta với seed khác → đo dao động ngẫu nhiên giữa các lần chạy
+name: e4_r18_meta_seed2
+model: {name: resnet18meta}
+data: {variant: "288", vignette_p: 0.4, meta_dropout: 0.3, clinical_oversample: 2.0}
+train: {epochs: 60, la_tau: 0.75, early_stop_patience: 10, seed: 2}

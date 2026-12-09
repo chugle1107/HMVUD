@@ -1,0 +1,4 @@
+# HMV-DenseNet đầy đủ, train 80 epoch (so với dn121_80 = 0.697).
+_base_: hmv_dn121.yaml
+name: hmv_dn121_80
+train: {epochs: 80}

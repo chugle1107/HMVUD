@@ -1,0 +1,26 @@
+# PyTorch (CUDA) cài riêng trước:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+# Lưu ý: KHÔNG dùng timm / torchvision weights pretrained (yêu cầu đề tài: train from scratch)
+
+# Dữ liệu & xử lý ảnh
+numpy
+pandas
+pillow
+opencv-python
+albumentations
+
+# Huấn luyện & đánh giá
+scikit-learn
+pyyaml
+tqdm
+tensorboard
+
+# Trực quan hóa & giải thích
+matplotlib
+seaborn
+grad-cam
+
+# Notebook & Kaggle
+jupyter
+ipykernel
+kaggle

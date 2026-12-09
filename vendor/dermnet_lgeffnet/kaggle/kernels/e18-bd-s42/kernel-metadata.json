@@ -1,0 +1,16 @@
+{
+  "id": "tnthongvn95/e18-bd-s42",
+  "title": "e18-bd-s42",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "tnthongvn95/skin-lesion-full-384",
+    "tnthongvn95/skin-lesion-full-512"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

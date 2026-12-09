@@ -1,0 +1,4 @@
+# Mô hình của nhóm: HMV-DenseNet-121 = CSPDenseNet-121 + stem màu-kết cấu + StatGate cuối mỗi stage + gộp theo vùng tổn thương.
+_base_: dn121.yaml
+name: hmv_dn121
+model: {arch: hmvdensenet121, stem: color, gate: stat, pool: lesion}

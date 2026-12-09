@@ -1,0 +1,24 @@
+# DermNet đầy đủ: LesionBlock đa tỉ lệ + SE, 1 MHSA stage 4, nhánh phân vùng, attention pooling theo mask,
+# metadata (concat), metadata dropout, lấy mẫu ảnh điện thoại ×2. Công thức giống hệt r18_ref để so sánh công bằng.
+name: dermnet_full
+model:
+  name: dermnet
+  dims: [48, 96, 192, 384]
+  depths: [2, 2, 6, 2]
+  drop_path: 0.1
+  multiscale: true
+  se: true
+  attn_blocks: 1
+  seg_head: true
+  attn_pool: true
+  meta_fusion: concat
+data:
+  variant: "288"
+  vignette_p: 0.4
+  meta_dropout: 0.3
+  clinical_oversample: 2.0
+train:
+  epochs: 60
+  la_tau: 0.75
+  seg_w: 0.5
+  align_w: 0.2

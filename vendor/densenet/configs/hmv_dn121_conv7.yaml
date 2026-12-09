@@ -1,0 +1,4 @@
+# Ablation: dùng lại stem conv 7x7 gốc thay cho stem màu-kết cấu.
+_base_: hmv_dn121.yaml
+name: hmv_dn121_conv7
+model: {stem: conv7}

@@ -1,0 +1,4 @@
+# HMV-DenseNet + DropPath (stochastic depth, tăng tuyến tính tới 0.2 ở layer cuối): chống overfit.
+_base_: hmv_dn121.yaml
+name: hmv_dn_dp
+model: {drop_path: 0.2}

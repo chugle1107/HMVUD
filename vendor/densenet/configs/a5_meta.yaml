@@ -1,0 +1,4 @@
+# A5 = A4 + nhánh metadata (tuổi, giới, vị trí, loại ảnh, triệu chứng) có metadata dropout.
+_base_: a4_mix.yaml
+name: a5_meta
+model: {use_meta: true}

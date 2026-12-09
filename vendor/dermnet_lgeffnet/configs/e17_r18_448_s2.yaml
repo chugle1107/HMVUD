@@ -1,0 +1,28 @@
+# E17 BẢN CUỐI: e16_r18_448_s2 + train trên TOÀN BỘ train (5 fold) + ảnh bổ sung, lấy epoch cuối mỗi giai đoạn (không có val).
+name: e17_r18_448_s2
+model:
+  name: resnet18meta
+data:
+  variant: '512'
+  vignette_p: 0.4
+  meta_dropout: 0.3
+  clinical_oversample: 2.0
+  fold: 0
+  extra:
+  - extra
+  - extra_e13
+  train_all: true
+train:
+  epochs: 60
+  la_tau: 0.75
+  early_stop_patience: 10
+  seed: 2
+  stages:
+  - epochs: 60
+  - epochs: 15
+    img_size: 320
+  - epochs: 10
+    img_size: 384
+  - epochs: 10
+    img_size: 448
+  select_last: true

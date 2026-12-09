@@ -1,0 +1,12 @@
+# ResNet-18 (từ đầu) với CÙNG công thức huấn luyện như dermnet_full → mốc so sánh công bằng cho kiến trúc.
+name: r18_ref
+model:
+  name: resnet18
+data:
+  variant: "288"
+  vignette_p: 0.4
+  meta_dropout: 0.3
+  clinical_oversample: 2.0
+train:
+  epochs: 60
+  la_tau: 0.75

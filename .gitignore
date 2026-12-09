@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+dermnet_dataset_384_v1/
+*.zip
+.venv/
+venv/
