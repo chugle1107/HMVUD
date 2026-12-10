@@ -145,6 +145,9 @@
   .track { height: 7px; background: #edf1f5; border-radius: 4px; overflow: hidden; }
   .fill { height: 100%; border-radius: 4px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
   .fill.malignant { background: var(--mal); } .fill.premalignant { background: var(--pre); } .fill.benign { background: var(--ben); }
+  .rel { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding: 5px 8px; border-radius: 7px; background: #f0fdf4; color: #166534; font-size: .74rem; }
+  .rel.mid { background: #fefce8; color: #854d0e; } .rel.lo { background: #fef2f2; color: #991b1b; }
+  .rel b { font-weight: 800; } .rel svg { width: 14px; height: 14px; flex: none; }
   .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 6px; }
   .chip { font-size: .68rem; font-weight: 700; padding: 2px 6px; border-radius: 5px; background: #f1f4f8; color: #475569; }
   .chip.hi { background: #e0f2fe; color: #0369a1; }
@@ -547,6 +550,7 @@ ${verdict}</div>
         <div class="mbody">
           <div class="mtop" title="${esc(t.vi)}"><span class="code">${t.code}</span><span class="vi">${esc(t.vi)}</span><span class="p num">${t.prob.toFixed(0)}%</span></div>
           ${bars}
+          ${m.reliability ? `<div class="rel ${m.reliability.acc >= 85 ? "" : m.reliability.acc >= 65 ? "mid" : "lo"}" title="Trên tập test, trong ${m.reliability.n} ca mô hình này báo độ tự tin ${Math.max(t.prob - 5, 0).toFixed(0)}–${Math.min(t.prob + 5, 100).toFixed(0)}%, tỉ lệ đoán đúng thực tế là ${m.reliability.acc}%. Số % của mô hình không nên đọc theo nghĩa đen."><i data-lucide="target"></i><span>Ở mức ${t.prob.toFixed(0)}%, thực tế đúng <b>~${m.reliability.acc.toFixed(0)}%</b></span></div>` : ""}
           <div class="chips">
             <span class="chip" title="${esc(m.backbone)}"><i data-lucide="layers"></i> ${m.params_m}M</span><span class="chip"><i data-lucide="scan"></i> ${m.img_size}px</span>
             <span class="chip ${m.inference_ms === fastest && n > 1 ? "hi" : ""} num"><i data-lucide="timer"></i> ${m.inference_ms} ms</span>

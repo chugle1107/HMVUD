@@ -30,6 +30,19 @@ app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
 VIS_SIZE = 256
 MALIGNANT = ["MEL", "BCC", "SCC"]
 RESULTS_JSON = DEMO_DIR / "results" / "test_results.json"
+CALIB_JSON = DEMO_DIR / "results" / "calibration_lookup.json"  # sinh bởi eval_calibration.py
+CALIB_LUT = json.loads(CALIB_JSON.read_text(encoding="utf-8"))["lut"] if CALIB_JSON.exists() else {}
+
+
+def reliability(model_id: str, top_prob: float):
+    """Ở mức tự tin này, mô hình đúng bao nhiêu % trên tập test (cửa sổ ±5 điểm)."""
+    rows = CALIB_LUT.get(model_id)
+    if not rows:
+        return None
+    r = rows[int(round(min(max(top_prob, 0.0), 1.0) * 100))]
+    return {"acc": r[0], "n": r[1]} if r else None
+
+
 SAMPLES_DIR = DEMO_DIR / "samples"
 SAMPLES: List[Dict[str, Any]] = json.loads((SAMPLES_DIR / "samples.json").read_text(encoding="utf-8")) \
     if (SAMPLES_DIR / "samples.json").exists() else []
@@ -278,6 +291,7 @@ def predict():
                 "cam_overlay": to_data_url(cam_overlay(vis_rgb, r["cam"])) if r["cam"] is not None else None,
                 "malignant": round(float(sum(r["probs"][CLASSES.index(c)] for c in MALIGNANT)) * 100, 1),
                 "probs_nometa": nometa,
+                "reliability": reliability(mid, float(np.max(r["probs"]))),
                 "lesion_area": round(float((r["mask"] >= 0.5).mean()) * 100, 1) if r["mask"] is not None else None,
                 **format_probs(r["probs"]),
             })
