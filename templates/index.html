@@ -172,6 +172,51 @@
   .chev svg.lucide { width: 16px; height: 16px; }
   .btn, .chip, .gt, .tag, .viewsw button, .hchip { display: inline-flex; align-items: center; gap: 5px; }
   .run svg.lucide { width: 18px; height: 18px; }
+  .hero { grid-template-columns: 1fr auto auto; }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .votes { text-align: left; } .pips { justify-content: flex-start; } }
+  .risk { min-width: 190px; padding: 0 18px; border-left: 1px solid rgba(11,18,32,.08); border-right: 1px solid rgba(11,18,32,.08); }
+  .risk .n { font-size: 2.4rem; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+  .risk .n small { font-size: 1.1rem; }
+  .rrow { display: grid; grid-template-columns: 10px 1fr 34px; gap: 6px; align-items: center; font-size: .72rem; margin-top: 4px; }
+  .alert { margin-top: 10px; display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 9px; font-size: .86rem; font-weight: 600; }
+  .alert.malignant { background: #fee2e2; color: #991b1b; } .alert.premalignant { background: #fef3c7; color: #92400e; } .alert.benign { background: #d1fae5; color: #065f46; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: -4px 0 16px; }
+  .tabs button { border: 0; background: none; padding: 8px 14px; font-weight: 700; font-size: .9rem; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; gap: 6px; align-items: center; }
+  .tabs button.on { color: var(--ink); border-bottom-color: var(--brand); }
+  .rs-sum { padding: 14px 16px; border-radius: 12px; background: #f0fdfa; border: 1px solid #99f6e4; font-size: .9rem; margin-bottom: 16px; }
+  .rs-sum b { color: var(--brand-2); }
+  table.rt { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  .rt th { text-align: right; font-size: .7rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .rt td { text-align: right; padding: 8px; border-bottom: 1px solid var(--line); }
+  .rt th:first-child, .rt td:first-child { text-align: left; }
+  .rt td.best { font-weight: 800; color: var(--brand-2); background: #f0fdfa; }
+  .rt .sub { font-size: .7rem; color: var(--muted); font-weight: 500; }
+  .sig { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .72rem; font-weight: 700; }
+  .sig.yes { background: #fee2e2; color: #991b1b; } .sig.no { background: #f1f5f9; color: #475569; }
+  .rs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  @media (max-width: 1200px) { .rs-grid { grid-template-columns: 1fr; } }
+  .cmsel { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .cmsel button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 10px; font-size: .76rem; font-weight: 700; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+  .cmsel button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  table.cm { border-collapse: separate; border-spacing: 2px; font-size: .74rem; }
+  .cm td, .cm th { width: 46px; height: 34px; text-align: center; border-radius: 5px; }
+  .cm th { font-size: .68rem; color: var(--muted); }
+  .cm .axis { font-size: .66rem; color: var(--muted); font-weight: 600; }
+  .camBtn { width: 100%; justify-content: center; margin-top: 8px; padding: 8px; }
+  .modal { position: fixed; inset: 0; background: rgba(11,18,32,.6); display: grid; place-items: center; z-index: 50; padding: 16px; }
+  .modal[hidden] { display: none; }
+  .modal-box { background: #fff; border-radius: 16px; padding: 16px; width: min(640px, 100%); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .camwrap { position: relative; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; }
+  .camwrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .camguide { position: absolute; left: 50%; top: 50%; width: 55%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px dashed rgba(255,255,255,.85); border-radius: 50%; box-shadow: 0 0 0 999px rgba(0,0,0,.25); }
+  .metacmp { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+  .metacmp h3 { display: inline-flex; gap: 6px; align-items: center; }
+  .dbar { display: grid; gap: 3px; }
+  .delta { font-weight: 800; } .delta.up { color: var(--ben); } .delta.down { color: var(--mal); }
+  @media (max-width: 640px) {
+    html { font-size: 14px; } main { padding: 12px; gap: 12px; } .hwrap { padding: 10px 14px; } .logo p, .hchips { display: none; }
+    .gallery { grid-template-columns: repeat(4, 1fr); } .rt { font-size: .76rem; } .matrix-wrap, .metacmp { overflow-x: auto; }
+  }
   footer { text-align: center; font-size: .76rem; color: var(--muted); padding: 0 20px 26px; }
 </style>
 </head>
@@ -202,6 +247,8 @@
         <div id="hint" class="hint"><i data-lucide="image-up" class="hint-ic"></i><strong>Kéo thả ảnh vào đây</strong>bấm để chọn file, hoặc dán ảnh bằng <span class="kbd">Ctrl</span>+<span class="kbd">V</span></div>
         <div id="imgtag" class="imgtag"></div>
       </div>
+      <input id="camInput" type="file" accept="image/*" capture="environment" hidden />
+      <button class="btn camBtn" onclick="openCamera()"><i data-lucide="camera"></i> Chụp ảnh bằng camera</button>
 
       {% if samples %}
       <div class="filters" id="filters">
@@ -215,7 +262,7 @@
         </button>
         {% endfor %}
       </div>
-      <div class="note">Ảnh mẫu từ val fold 0.
+      <div class="note" title="Chỉ tập test là chưa mô hình nào được train trên đó">Ảnh mẫu từ tập test.
         {% if has_dataset %}<button class="btn" style="margin-left:4px" onclick="randomSample()"><i data-lucide="shuffle"></i> Ảnh ngẫu nhiên</button>{% endif %}</div>
       {% endif %}
     </div>
@@ -259,11 +306,18 @@
         <label title="Xoay/lật 8 hướng rồi lấy trung bình. Kết quả test trong báo cáo KHÔNG dùng TTA."><input id="useTta" type="checkbox" /> TTA ×8</label>
       </div>
       <button id="runBtn" class="run" onclick="run()"><i data-lucide="sparkles"></i><span id="runTxt">Phân tích</span><span class="kbd">Enter</span></button>
+      <button class="btn" id="cmpBtn" style="width:100%;margin-top:8px;padding:8px;justify-content:center" onclick="run({ compareMeta: true })"><i data-lucide="git-compare"></i> So sánh có / không thông tin lâm sàng</button>
     </div>
   </aside>
 
   <!-- ======================= CỘT PHẢI ======================= -->
   <section class="card pad" id="right">
+    <div class="tabs" id="tabs">
+      <button data-tab="analyze" class="on"><i data-lucide="scan-search"></i> Phân tích ảnh</button>
+      {% if has_results %}<button data-tab="results"><i data-lucide="chart-column"></i> Kết quả test</button>{% endif %}
+    </div>
+    <div id="tabResults" hidden></div>
+    <div id="tabAnalyze">
     <div id="err" class="err"></div>
 
     <div id="empty" class="empty">
@@ -290,14 +344,28 @@
       </div>
       <div class="grid4" id="cards"></div>
 
+      <div id="metaCmp" class="metacmp" hidden></div>
+
       <div class="matrix-wrap">
         <div class="toolbar"><h3>Xác suất 8 lớp (%)</h3></div>
         <table class="mx" id="matrix"></table>
         <div class="note">Viền đậm: lớp top-1. Cột trung bình chỉ để tham khảo.</div>
       </div>
     </div>
+    </div>
   </section>
 </main>
+<div id="camModal" class="modal" hidden>
+  <div class="modal-box">
+    <div class="step" style="margin-bottom:8px"><i data-lucide="camera"></i> Chụp ảnh tổn thương <button class="btn sp" onclick="closeCamera()"><i data-lucide="x"></i> Đóng</button></div>
+    <div class="camwrap"><video id="camVideo" autoplay playsinline muted></video><div class="camguide"></div></div>
+    <div class="note">Đặt tổn thương vào giữa khung tròn, đủ sáng, giữ máy cách da khoảng 10 cm.</div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <select id="camSel" class="btn" style="flex:1"></select>
+      <button class="run" style="width:auto;padding:10px 22px" onclick="snap()"><i data-lucide="aperture"></i> Chụp</button>
+    </div>
+  </div>
+</div>
 <footer>Demo đồ án môn học — <b>không thay thế</b> chẩn đoán của bác sĩ da liễu.</footer>
 
 <script src="/static/lucide.min.js"></script>
@@ -390,7 +458,7 @@ function metaSummary() {
 }
 
 /* ---------- chạy ---------- */
-async function run() {
+async function run(opts = {}) {
   hideErr();
   if (!file && !sampleId) return showErr("Hãy chọn một ảnh mẫu hoặc tải ảnh lên trước.");
   const models = [...document.querySelectorAll(".mchk:checked")].map((c) => c.value);
@@ -399,6 +467,10 @@ async function run() {
   if (file) fd.append("image", file); else fd.append("sample_id", sampleId);
   fd.append("models", models.join(","));
   fd.append("use_tta", $("useTta").checked); fd.append("use_cam", $("useCam").checked);
+  if (opts.compareMeta) {
+    if (noMeta()) { $("metaBox").open = true; return showErr("Nhập thông tin lâm sàng ở mục 2 trước (hoặc chọn ảnh mẫu có sẵn metadata) rồi mới so sánh được."); }
+    fd.append("compare_meta", "true");
+  }
   ["modality", "age", "sex", "site", "fitzpatrick"].forEach((id) => fd.append(id, $(id).value));
   SYMS.forEach((s) => fd.append(s, symVal(s)));
 
@@ -421,22 +493,39 @@ function render(d) {
   $("empty").hidden = true; $("result").hidden = false;
   const c = d.consensus, n = d.models.length;
   const pips = d.models.map((m) => `<span class="pip" title="${esc(m.short_name)}: ${m.top_class.code}" style="background:${m.top_class.code === c.code ? m.color : "#dbe2ea"}"></span>`).join("");
-  const title = n === 1 ? `Kết quả của ${esc(d.models[0].short_name)}` : (c.votes === n ? `Cả ${n} mô hình thống nhất` : c.votes > n / 2 ? "Đa số mô hình chọn" : "Các mô hình chưa thống nhất, nhiều phiếu nhất");
+  const tie = (c.tied || []).length > 1, hc = tie ? INFO[c.tied[0]] : c;  // hòa → hiện theo lớp nguy hiểm nhất
+  const title = n === 1 ? `Kết quả của ${esc(d.models[0].short_name)}` : tie ? `Các mô hình chia phiếu ${c.votes}–${c.votes}, chưa có kết luận` : (c.votes === n ? `Cả ${n} mô hình thống nhất` : c.votes > n / 2 ? "Đa số mô hình chọn" : "Các mô hình chưa thống nhất, nhiều phiếu nhất");
   let gt = "";
   if (truth) {
     const ok = d.models.filter((m) => m.top_class.code === truth).length;
     gt = `<div class="gt"><i data-lucide="target"></i> Nhãn thật: <b>${truth}</b> — ${esc(INFO[truth].vi)} · ${ok}/${n} mô hình đoán đúng</div>`;
   }
-  $("hero").className = `hero ${c.risk}`;
+  const avgTop = d.models.reduce((a, m) => a + m.probs[c.code], 0) / n;
+  const unsure = n > 1 && (c.votes < Math.ceil(n * 0.75) || avgTop < 50);
+  const mal = d.malignant_avg, malLv = mal >= 50 ? "malignant" : mal >= 20 ? "premalignant" : "benign";
+  let alert = "";
+  if (mal >= 30) alert = `<div class="alert ${malLv}"><i data-lucide="stethoscope"></i> Nguy cơ ác tính đáng kể (${mal}%): nên khám bác sĩ da liễu sớm.</div>`;
+  else if (unsure) alert = `<div class="alert premalignant"><i data-lucide="circle-help"></i> Các mô hình chưa chắc chắn (đồng thuận ${c.votes}/${n}, độ tin trung bình ${avgTop.toFixed(0)}%): nên đi khám để chắc chắn.</div>`;
+  const riskBars = d.models.map((m) => `<div class="rrow" title="${esc(m.short_name)}: MEL+BCC+SCC = ${m.malignant}%"><span class="dot" style="background:${m.color}"></span><div class="track"><div class="fill ${m.malignant >= 50 ? "malignant" : m.malignant >= 20 ? "premalignant" : "benign"}" style="width:0" data-w="${Math.max(m.malignant, 1.5)}"></div></div><span class="num">${m.malignant.toFixed(0)}%</span></div>`).join("");
+  $("hero").className = `hero ${hc.risk}`;
   $("hero").innerHTML = `
     <div>
       <div class="eyebrow">${title}</div>
-      <h2>${c.code} — ${esc(c.vi)} <small>${esc(c.en)}</small></h2>
+      ${tie ? `<h2>${c.tied.join(" / ")} <small>${c.tied.map((k) => esc(INFO[k].vi)).join(" hoặc ")}</small></h2>
+      ${c.tied.map((k) => `<span class="badge ${INFO[k].risk}">${k}: ${esc(INFO[k].risk_vi)}</span>`).join(" ")}
+      <p>Hai nhóm mô hình đưa ra kết luận khác nhau; cần xem kỹ xác suất từng mô hình bên dưới.</p>`
+      : `<h2>${c.code} — ${esc(c.vi)} <small>${esc(c.en)}</small></h2>
       <span class="badge ${c.risk}">${esc(c.risk_vi)}</span>
-      <p>${esc(c.desc)}</p>${gt}${noMeta() ? `<div class="gt" style="background:#fffbeb;color:#92400e;border-color:#fde68a"><i data-lucide="triangle-alert"></i> Chưa có thông tin lâm sàng</div>` : ""}
+      <p>${esc(c.desc)}</p>`}${alert}${gt}${noMeta() ? `<div class="gt" style="background:#fffbeb;color:#92400e;border-color:#fde68a"><i data-lucide="triangle-alert"></i> Chưa có thông tin lâm sàng</div>` : ""}
+    </div>
+    <div class="risk">
+      <div class="eyebrow">Nguy cơ ác tính</div>
+      <div class="n num" style="color:var(--${malLv === "malignant" ? "mal" : malLv === "premalignant" ? "pre" : "ben"})">${mal.toFixed(0)}<small>%</small></div>
+      <div class="note">MEL + BCC + SCC, trung bình</div>
+      ${n > 1 ? riskBars : ""}
     </div>
     <div class="votes">
-      
+      <div class="eyebrow">Đồng thuận</div>
       <div class="n num">${c.votes}<small>/${n}</small></div>
       <div class="pips">${pips}</div>
       <div class="note num">${d.total_ms} ms${d.use_tta ? " · TTA×8" : ""}</div>
@@ -449,7 +538,7 @@ function render(d) {
     const bars = m.predictions.slice(0, 3).map((p) => `
       <div class="row3"><b>${p.code}</b><div class="track"><div class="fill ${p.risk}" style="width:0" data-w="${Math.max(p.prob, 1.5)}"></div></div><span class="num" style="text-align:right">${p.prob.toFixed(1)}%</span></div>`).join("");
     return `
-      <div class="mcard ${t.code === c.code && n > 1 ? "agree" : ""}">
+      <div class="mcard ${t.code === c.code && n > 1 && !tie ? "agree" : ""}">
         <div class="mhead" style="border-top-color:${m.color}">
           <div class="mname"><span class="dot" style="background:${m.color}"></span>${esc(m.short_name)}</div>
         </div>
@@ -461,7 +550,7 @@ ${verdict}</div>
           <div class="chips">
             <span class="chip" title="${esc(m.backbone)}"><i data-lucide="layers"></i> ${m.params_m}M</span><span class="chip"><i data-lucide="scan"></i> ${m.img_size}px</span>
             <span class="chip ${m.inference_ms === fastest && n > 1 ? "hi" : ""} num"><i data-lucide="timer"></i> ${m.inference_ms} ms</span>
-            ${m.test_bacc_ref && m.test_bacc_ref !== "—" ? `<span class="chip">BAcc test ${m.test_bacc_ref}</span>` : `<span class="chip">BAcc val ${m.val_bacc_ref}</span>`}
+            <span class="chip" title="Balanced accuracy trên 3.947 ảnh test, không TTA">BAcc test ${m.test_bacc_ref}</span>
           </div>
         </div>
       </div>`;
@@ -478,7 +567,32 @@ ${verdict}</div>
   $("matrix").innerHTML = `<tr><th>Lớp</th>${cols.map((k) => `<th class="${k.ens ? "ens" : ""}"><span class="dot" style="display:inline-block;background:${k.color}"></span> ${esc(k.name)}</th>`).join("")}</tr>` +
     CLASSES.map((cl) => `<tr class="${cl === truth ? "gtrow" : ""}"><td class="cls">${cl === truth ? `<i data-lucide="target"></i> ` : ""}${cl} <small>${esc(INFO[cl].vi)}</small></td>${cols.map((k) =>
       `<td class="num ${k.top === cl ? "top" : ""} ${k.ens ? "ens" : ""}" style="${cell(k.probs[cl])}">${k.probs[cl].toFixed(1)}</td>`).join("")}</tr>`).join("");
+  renderMetaCmp(d);
   icons();
+}
+
+function renderMetaCmp(d) {
+  const box = $("metaCmp");
+  if (!d.models.some((m) => m.probs_nometa)) { box.hidden = true; return; }
+  const focus = truth || d.consensus.code;
+  const top0 = (p) => Object.entries(p).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = d.models.map((m) => {
+    const a = m.probs_nometa[focus], b = m.probs[focus], dlt = b - a, t0 = top0(m.probs_nometa), t1 = m.top_class.code;
+    const mark = (c) => (truth ? (c === truth ? ` <i data-lucide="check" style="color:var(--ben)"></i>` : ` <i data-lucide="x" style="color:var(--mal)"></i>`) : "");
+    return `<tr><td><span class="dot" style="display:inline-block;background:${m.color}"></span> <b>${esc(m.short_name)}</b></td>
+      <td>${t0}${mark(t0)}</td><td>${t1}${mark(t1)}</td>
+      <td class="num">${a.toFixed(1)}%</td>
+      <td><div class="dbar"><div class="track"><div class="fill benign" style="width:${Math.max(a, 1)}%;opacity:.35"></div></div><div class="track"><div class="fill ${dlt >= 0 ? "benign" : "malignant"}" style="width:${Math.max(b, 1)}%"></div></div></div></td>
+      <td class="num">${b.toFixed(1)}%</td>
+      <td class="num delta ${dlt >= 0 ? "up" : "down"}">${dlt >= 0 ? "+" : ""}${dlt.toFixed(1)}</td></tr>`;
+  }).join("");
+  const fixed = truth ? d.models.filter((m) => top0(m.probs_nometa) !== truth && m.top_class.code === truth).length : 0;
+  const broke = truth ? d.models.filter((m) => top0(m.probs_nometa) === truth && m.top_class.code !== truth).length : 0;
+  box.hidden = false;
+  box.innerHTML = `<div class="toolbar"><h3><i data-lucide="git-compare"></i> Ảnh hưởng của thông tin lâm sàng</h3>
+      <span class="legend">xác suất lớp <b>${focus}</b>${truth ? " (nhãn thật)" : " (lớp đồng thuận)"}</span></div>
+    <table class="rt"><tr><th>Mô hình</th><th>Top-1 không TTLS</th><th>Top-1 có TTLS</th><th>Không TTLS</th><th style="width:30%"></th><th>Có TTLS</th><th>Thay đổi</th></tr>${rows}</table>
+    ${truth ? `<div class="note">Nhờ thông tin lâm sàng: ${fixed} mô hình chuyển từ sai sang đúng${broke ? `, ${broke} mô hình chuyển từ đúng sang sai` : ""}.</div>` : ""}`;
 }
 
 function setView(v) {
@@ -496,6 +610,98 @@ function resetAll() {
 }
 function showErr(m) { $("err").textContent = m; $("err").style.display = "block"; }
 function hideErr() { $("err").style.display = "none"; }
+/* ---------- camera ---------- */
+let camStream = null;
+$("camInput").onchange = (e) => e.target.files[0] && setFile(e.target.files[0]);
+async function openCamera(deviceId) {
+  // Webcam trong trình duyệt chỉ chạy ở localhost/https; mở qua LAN (http) trên điện thoại thì dùng camera của máy.
+  if (!(navigator.mediaDevices && window.isSecureContext)) return $("camInput").click();
+  try {
+    closeCamera(true);
+    camStream = await navigator.mediaDevices.getUserMedia({ video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: "environment", width: { ideal: 1280 } } });
+    $("camVideo").srcObject = camStream; $("camModal").hidden = false;
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter((x) => x.kind === "videoinput");
+    const cur = camStream.getVideoTracks()[0].getSettings().deviceId;
+    $("camSel").innerHTML = cams.map((c, i) => `<option value="${c.deviceId}" ${c.deviceId === cur ? "selected" : ""}>${esc(c.label || "Camera " + (i + 1))}</option>`).join("");
+    $("camSel").hidden = cams.length < 2;
+    icons();
+  } catch (e) { closeCamera(); $("camInput").click(); }
+}
+$("camSel").onchange = (e) => openCamera(e.target.value);
+function closeCamera(keepModal) {
+  if (camStream) camStream.getTracks().forEach((t) => t.stop());
+  camStream = null; if (!keepModal) $("camModal").hidden = true;
+}
+function snap() {
+  const v = $("camVideo"), cv = document.createElement("canvas");
+  cv.width = v.videoWidth; cv.height = v.videoHeight; cv.getContext("2d").drawImage(v, 0, 0);
+  cv.toBlob((b) => { closeCamera(); setFile(new File([b], `camera_${Date.now()}.jpg`, { type: "image/jpeg" })); }, "image/jpeg", 0.92);
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && camStream) closeCamera(); });
+
+/* ---------- tab kết quả test ---------- */
+let RES = null, cmModel = 0;
+document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = async () => {
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  const isRes = b.dataset.tab === "results";
+  $("tabAnalyze").hidden = isRes; $("tabResults").hidden = !isRes;
+  if (isRes && !RES) {
+    try { const r = await fetch("/api/results"); RES = await r.json(); if (!r.ok) throw new Error(RES.error); renderResults(); }
+    catch (e) { $("tabResults").innerHTML = `<div class="err" style="display:block">${esc(e.message)}</div>`; }
+  }
+}));
+const pct = (v, d = 1) => (v == null ? "—" : (v * 100).toFixed(d));
+function renderResults() {
+  const R = RES, M = R.models;
+  const cols = [["bacc", "BAcc", "chỉ số chính"], ["bacc_fair", "BAcc san bằng", "phân tích bổ sung"], ["acc", "Acc", ""], ["f1", "F1 macro", ""],
+                ["auc", "AUC", "không phụ thuộc ngưỡng"], ["bacc_derm", "BAcc soi da", ""], ["bacc_clin", "BAcc điện thoại", ""]];
+  const best = Object.fromEntries(cols.map(([k]) => [k, Math.max(...M.map((m) => m[k] ?? -1))]));
+  const sorted = [...M].sort((a, b) => b.bacc - a.bacc);
+  const sig = R.bootstrap.filter((b) => b.significant), sigF = R.bootstrap_fair.filter((b) => b.significant);
+  const loser = (b) => (b.diff < 0 ? b.a : b.b), winner = (b) => (b.diff < 0 ? b.b : b.a);
+  const tied = M.map((m) => m.name).filter((nm) => !sig.some((b) => loser(b) === nm));
+  const summary = `Trên <b>${R.n.toLocaleString("vi-VN")} ảnh test</b> (không TTA): ${tied.length > 1 ? `<b>${tied.map(esc).join(", ")}</b> tương đương nhau, khác biệt BAcc không có ý nghĩa thống kê (bootstrap ghép cặp 95%)` : ""}${
+    sig.length ? `; ${[...new Set(sig.map(loser))].map((nm) => `<b>${esc(nm)}</b> thấp hơn rõ so với ${sig.filter((b) => loser(b) === nm).map((b) => esc(winner(b))).join(", ")}`).join("; ")}` : ""}.
+    Kết luận giữ nguyên sau khi san bằng mức ưu tiên lớp hiếm (${sigF.length} cặp khác biệt rõ).`;
+
+  const tbl = `<table class="rt"><tr><th>Mô hình</th><th>Tham số</th>${cols.map(([, l, sub]) => `<th title="${sub}">${l}</th>`).join("")}</tr>${
+    sorted.map((m) => `<tr><td><span class="dot" style="display:inline-block;background:${m.color}"></span> <b>${esc(m.name)}</b></td><td class="num">${m.params_m}M</td>${
+      cols.map(([k]) => `<td class="num ${m[k] === best[k] ? "best" : ""}">${pct(m[k], 2)}</td>`).join("")}</tr>`).join("")}</table>
+    <div class="note">Đơn vị %. Ô tô xanh: cao nhất cột. "BAcc san bằng": mỗi mô hình chọn một hệ số ưu tiên lớp hiếm trên val của chính nó rồi áp lên test; làm sau khi đã mở test, chỉ để tham khảo.</div>`;
+
+  const rec = `<table class="rt"><tr><th>Lớp</th>${M.map((m) => `<th><span class="dot" style="display:inline-block;background:${m.color}"></span> ${esc(m.name)}</th>`).join("")}</tr>${
+    R.classes.map((c) => { const mx = Math.max(...M.map((m) => m.recall[c]));
+      return `<tr><td><b>${c}</b> <span class="sub">${esc(INFO[c].vi)} · ${R.class_counts[c]} ảnh</span></td>${M.map((m) => `<td class="num ${m.recall[c] === mx ? "best" : ""}">${pct(m.recall[c])}</td>`).join("")}</tr>`; }).join("")}</table>
+    <div class="note">DF và VASC chỉ có khoảng 35 ảnh mỗi lớp, nên recall của hai lớp này dao động mạnh.</div>`;
+
+  const bt = (list) => `<table class="rt"><tr><th>Cặp</th><th>Chênh BAcc</th><th>KTC 95%</th><th>Khác biệt rõ?</th></tr>${
+    list.map((b) => `<tr><td>${esc(b.a)} − ${esc(b.b)}</td><td class="num">${(b.diff * 100).toFixed(2)}</td><td class="num">[${(b.lo * 100).toFixed(2)}, ${(b.hi * 100).toFixed(2)}]</td><td><span class="sig ${b.significant ? "yes" : "no"}">${b.significant ? "có" : "không"}</span></td></tr>`).join("")}</table>`;
+
+  $("tabResults").innerHTML = `
+    <div class="rs-sum"><i data-lucide="scale"></i> ${summary}</div>
+    <div class="toolbar"><h3>Tổng hợp</h3></div>${tbl}
+    <div class="rs-grid">
+      <div><div class="toolbar"><h3>Recall từng lớp (%)</h3></div>${rec}</div>
+      <div><div class="toolbar"><h3>Ma trận nhầm lẫn</h3></div>
+        <div class="cmsel" id="cmsel">${M.map((m, i) => `<button data-i="${i}" class="${i === cmModel ? "on" : ""}"><span class="dot" style="background:${m.color}"></span>${esc(m.name)}</button>`).join("")}</div>
+        <div id="cmBox"></div>
+        <div class="note">Hàng: nhãn thật · Cột: dự đoán · % theo hàng (di chuột xem số ảnh).</div></div>
+    </div>
+    <div class="toolbar" style="margin-top:18px"><h3>Kiểm định bootstrap ghép cặp (điểm %)</h3></div>${bt(R.bootstrap)}
+    <div class="note">Khoảng tin cậy chứa 0 nghĩa là chưa đủ bằng chứng để nói mô hình nào hơn.</div>`;
+  document.querySelectorAll("#cmsel button").forEach((b) => (b.onclick = () => { cmModel = +b.dataset.i;
+    document.querySelectorAll("#cmsel button").forEach((x) => x.classList.toggle("on", x === b)); renderCM(); }));
+  renderCM(); icons();
+}
+function renderCM() {
+  const m = RES.models[cmModel], C = RES.classes, cm = m.confusion;
+  $("cmBox").innerHTML = `<table class="cm"><tr><th></th>${C.map((c) => `<th>${c}</th>`).join("")}</tr>${cm.map((row, i) => {
+    const tot = row.reduce((a, b) => a + b, 0);
+    return `<tr><th class="axis">${C[i]}</th>${row.map((v, j) => { const f = tot ? v / tot : 0;
+      const bg = i === j ? `rgba(15,118,110,${0.08 + f * 0.85})` : `rgba(220,38,38,${f * 1.6})`;
+      return `<td class="num" title="Thật ${C[i]} → đoán ${C[j]}: ${v}/${tot} ảnh" style="background:${bg};color:${f > 0.5 ? "#fff" : "inherit"}">${(f * 100).toFixed(0)}</td>`; }).join("")}</tr>`; }).join("")}</table>`;
+}
+
 metaSummary();
 icons();
 </script>

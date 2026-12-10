@@ -96,6 +96,9 @@ def main():
           "| A | B | A − B | KTC 95% | khác biệt rõ? |", "|---|---|---:|---|---|"]
     md += [f"| {b['a']} | {b['b']} | {b['diff']:+.4f} | [{b['lo']:+.4f}, {b['hi']:+.4f}] | {'có' if b['significant'] else 'không'} |" for b in boot]
     (OUT / "fair_calib.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    import json
+    (OUT / "fair_calib.json").write_text(json.dumps({"rows": rows, "bootstrap": boot}, ensure_ascii=False, indent=1, default=float),
+                                         encoding="utf-8")
     print("\n".join(md))
 
 

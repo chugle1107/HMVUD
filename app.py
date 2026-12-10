@@ -28,11 +28,14 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
 
 VIS_SIZE = 256
+MALIGNANT = ["MEL", "BCC", "SCC"]
+RESULTS_JSON = DEMO_DIR / "results" / "test_results.json"
 SAMPLES_DIR = DEMO_DIR / "samples"
 SAMPLES: List[Dict[str, Any]] = json.loads((SAMPLES_DIR / "samples.json").read_text(encoding="utf-8")) \
     if (SAMPLES_DIR / "samples.json").exists() else []
 
-# Bộ dữ liệu đầy đủ (tùy chọn) cho nút "ảnh ngẫu nhiên" — CHỈ lấy val fold 0, không bao giờ đụng tập test
+# Bộ dữ liệu đầy đủ (tùy chọn) cho nút "ảnh ngẫu nhiên" — lấy từ TẬP TEST: ảnh duy nhất chưa mô hình nào được train
+# (val fold 0 của DermNet/LG-EffNet/Clin lại nằm trong tập train của HMV-DenseNet → demo sẽ thiên vị)
 _CANDIDATE_DATASETS = [
     DEMO_DIR / "dermnet_dataset_384_v1",
     DEMO_DIR.parent / "dermnet_dataset_384_v1",
@@ -152,8 +155,20 @@ def index():
     return render_template(
         "index.html", classes=CLASSES, class_info=CLASS_INFO, site_categories=SITE_CATEGORIES, site_vi=SITE_VI,
         symptom_cols=SYMPTOM_COLS, models=models_ui, samples=SAMPLES, has_dataset=DATASET_DIR is not None,
+        has_results=RESULTS_JSON.exists(),
         device="GPU (CUDA)" if DEVICE.type == "cuda" else "CPU",
     )
+
+
+@app.route("/api/results")
+def results():
+    if not RESULTS_JSON.exists():
+        return jsonify({"error": "Chưa có kết quả test (chạy eval_4models.py, eval_fair_calib.py, build_results.py)."}), 404
+    data = json.loads(RESULTS_JSON.read_text(encoding="utf-8"))
+    for m in data["models"]:
+        m["color"] = MODEL_SPECS[m["id"]]["color"]
+        m["params_m"] = get_adapter(m["id"]).params_m
+    return jsonify(data)
 
 
 @app.route("/samples/<path:fname>")
@@ -171,7 +186,7 @@ def random_sample():
         return jsonify({"error": "Không có bộ dữ liệu đầy đủ trên máy — dùng thư viện ảnh mẫu bên trên."}), 404
     if _VAL_DF is None:
         df = pd.read_csv(DATASET_DIR / "metadata.csv")
-        _VAL_DF = df[(df["split"] == "train") & (df["fold"] == 0)].reset_index(drop=True)
+        _VAL_DF = df[df["split"] == "test"].reset_index(drop=True)
     cls = request.args.get("class_name", "ALL").strip().upper()
     sub = _VAL_DF[_VAL_DF["label_name"] == cls] if cls in CLASSES else _VAL_DF
     row = sub.sample(n=1).iloc[0]
@@ -241,6 +256,7 @@ def predict():
     meta = parse_meta()
     use_tta = request.form.get("use_tta", "false") == "true"
     want_cam = request.form.get("use_cam", "true") == "true"
+    compare_meta = request.form.get("compare_meta", "false") == "true"
     ids = [m for m in request.form.get("models", ",".join(MODEL_ORDER)).split(",") if m in MODEL_SPECS] or MODEL_ORDER
 
     vis_rgb = np.asarray(pil_img.resize((VIS_SIZE, VIS_SIZE), Image.BILINEAR), dtype=np.float32) / 255.0
@@ -250,12 +266,18 @@ def predict():
             ad = get_adapter(mid)
             r = ad.run(pil_img, meta, use_tta=use_tta, want_cam=want_cam, out_size=VIS_SIZE)
             all_probs.append(r["probs"])
+            nometa = None
+            if compare_meta:  # cùng ảnh, metadata để trống hoàn toàn (chỉ giữ loại ảnh)
+                r0 = ad.run(pil_img, {"modality": meta.get("modality", "dermoscopy")}, use_tta=use_tta, want_cam=False)
+                nometa = {c: round(float(r0["probs"][i]) * 100, 2) for i, c in enumerate(CLASSES)}
             results.append({
                 "model_id": mid, **{k: ad.spec[k] for k in ("name", "short_name", "backbone", "img_size",
                                                             "val_bacc_ref", "test_bacc_ref", "color")},
                 "params_m": ad.params_m, "inference_ms": round(r["ms"], 1),
                 "mask_overlay": to_data_url(mask_overlay(vis_rgb, r["mask"])) if r["mask"] is not None else None,
                 "cam_overlay": to_data_url(cam_overlay(vis_rgb, r["cam"])) if r["cam"] is not None else None,
+                "malignant": round(float(sum(r["probs"][CLASSES.index(c)] for c in MALIGNANT)) * 100, 1),
+                "probs_nometa": nometa,
                 "lesion_area": round(float((r["mask"] >= 0.5).mean()) * 100, 1) if r["mask"] is not None else None,
                 **format_probs(r["probs"]),
             })
@@ -270,8 +292,12 @@ def predict():
         "original": to_data_url(Image.fromarray((vis_rgb * 255).astype(np.uint8))),
         "models": results,
         "consensus": {"code": vote_code, **CLASS_INFO[vote_code], "votes": tops.count(vote_code), "total": len(tops),
-                      "voters": [r["short_name"] for r in results if r["top_class"]["code"] == vote_code]},
+                      "voters": [r["short_name"] for r in results if r["top_class"]["code"] == vote_code],
+                      # hòa phiếu: liệt kê mọi lớp cùng số phiếu cao nhất, lớp nguy hiểm nhất đứng trước
+                      "tied": sorted({c for c in tops if tops.count(c) == tops.count(vote_code)},
+                                     key=lambda c: (["malignant", "premalignant", "benign"].index(CLASS_INFO[c]["risk"]), c))},
         "total_ms": round(sum(r["inference_ms"] for r in results), 1),
+        "malignant_avg": round(float(np.mean([r["malignant"] for r in results])), 1),
     }
     if len(all_probs) > 1:  # chỉ để tham khảo — mỗi mô hình của nhóm là một mô hình đơn
         payload["ensemble"] = format_probs(np.mean(np.stack(all_probs), axis=0))

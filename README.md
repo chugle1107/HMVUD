@@ -28,9 +28,12 @@ Sau khi hiện dòng `Ready! Open http://127.0.0.1:5000 in your browser.`, mở 
 - Ứng dụng phục vụ mục đích demo nghiên cứu học thuật, không thay thế chẩn đoán y khoa.
 
 ## Tính năng
-- **Thư viện 24 ảnh mẫu** (3 ảnh/lớp, lấy từ val fold 0, không dùng ảnh test) có sẵn trong `samples/`: bấm là chạy, metadata thật được điền tự động, có nhãn thật để so ✓/✗.
+- **Thư viện 24 ảnh mẫu** (3 ảnh/lớp, lấy từ **tập test**: chỉ tập này là chưa mô hình nào được train. Val fold 0 nằm trong tập train của HMV-DenseNet nên không dùng) có sẵn trong `samples/`: bấm là chạy, metadata thật được điền tự động, có nhãn thật để so ✓/✗.
 - Kéo thả, chọn file hoặc **dán ảnh (Ctrl+V)**; tự xoay đúng chiều ảnh điện thoại (EXIF).
 - **Đồng thuận k/4 mô hình**, 4 thẻ mô hình cạnh nhau, chuyển đồng loạt **Ảnh gốc / Vùng tổn thương / Grad-CAM** (phím 1-2-3).
 - **Bảng xác suất 8 lớp × 4 mô hình** dạng heatmap; cột trung bình chỉ để tham khảo.
 - Phím **Enter** để chạy; TTA×8 mặc định TẮT (khớp cách đánh giá test).
 - DermNet / LG-EffNet: tiền xử lý giống hệt `scripts/test_final.py` (Shades of Gray trên ảnh đầy đủ → resize 448), đã kiểm tra lệch tensor < 1e-6.
+- Tab **Kết quả test**: bảng BAcc/Acc/F1/AUC của 4 mô hình, recall từng lớp, ma trận nhầm lẫn, kiểm định bootstrap.
+  Cập nhật số liệu: `python eval_4models.py --split test --confirm-test` → `python eval_fair_calib.py` → `python build_results.py`.
+- Ô **Nguy cơ ác tính** (MEL + BCC + SCC) kèm cảnh báo khi nguy cơ cao hoặc các mô hình không thống nhất.

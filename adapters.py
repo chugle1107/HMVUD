@@ -52,7 +52,7 @@ MODEL_SPECS: Dict[str, Dict[str, Any]] = {
         "ckpt_path": DEMO_DIR / "checkpoints" / "clin_mobilevit_s_ablation2_s42_fold0.pth",
         "cam_layer": "conv_head",
         "val_bacc_ref": "67.57%",
-        "test_bacc_ref": "—",
+        "test_bacc_ref": "66.10%",
         "color": "#0ea5e9",
     },
     "dermnet": {
@@ -88,7 +88,7 @@ MODEL_SPECS: Dict[str, Dict[str, Any]] = {
         "ckpt_path": DEMO_DIR / "checkpoints" / "hmv_densenet_cv2f4_s42_192.pt",
         "cam_layer": "backbone",  # trả về list 4 mức, lấy mức cuối (stride 32)
         "val_bacc_ref": "—",
-        "test_bacc_ref": "—",
+        "test_bacc_ref": "72.68%",
         "color": "#f59e0b",
     },
 }

@@ -1,14 +1,14 @@
 [
  {
-  "id": "ISIC_0072004",
-  "file": "ISIC_0072004.jpg",
+  "id": "ISIC_0071558",
+  "file": "ISIC_0071558.jpg",
   "label": "MEL",
   "source": "isic2019",
   "meta": {
    "modality": "dermoscopy",
-   "age": "75",
+   "age": "35",
    "sex": "female",
-   "site": "palms/soles",
+   "site": "upper extremity",
    "fitzpatrick": "",
    "itch": "-1",
    "grew": "-1",
@@ -19,15 +19,15 @@
   }
  },
  {
-  "id": "ISIC_0058319",
-  "file": "ISIC_0058319.jpg",
+  "id": "ISIC_0034294",
+  "file": "ISIC_0034294.jpg",
   "label": "MEL",
   "source": "isic2019",
   "meta": {
    "modality": "dermoscopy",
-   "age": "60",
+   "age": "70",
    "sex": "female",
-   "site": "palms/soles",
+   "site": "posterior torso",
    "fitzpatrick": "",
    "itch": "-1",
    "grew": "-1",
@@ -38,15 +38,15 @@
   }
  },
  {
-  "id": "PAT_895_1699_872",
-  "file": "PAT_895_1699_872.jpg",
+  "id": "PAT_622_1185_922",
+  "file": "PAT_622_1185_922.jpg",
   "label": "MEL",
   "source": "pad_ufes20",
   "meta": {
    "modality": "clinical",
-   "age": "65",
-   "sex": "female",
-   "site": "upper extremity",
+   "age": "71",
+   "sex": "male",
+   "site": "posterior torso",
    "fitzpatrick": "2",
    "itch": "0",
    "grew": "-1",
@@ -57,13 +57,13 @@
   }
  },
  {
-  "id": "ISIC_0064224",
-  "file": "ISIC_0064224.jpg",
+  "id": "ISIC_0073170",
+  "file": "ISIC_0073170.jpg",
   "label": "BCC",
   "source": "isic2019",
   "meta": {
    "modality": "dermoscopy",
-   "age": "55",
+   "age": "45",
    "sex": "female",
    "site": "anterior torso",
    "fitzpatrick": "",
@@ -76,15 +76,15 @@
   }
  },
  {
-  "id": "ISIC_0060392",
-  "file": "ISIC_0060392.jpg",
+  "id": "ISIC_0062645",
+  "file": "ISIC_0062645.jpg",
   "label": "BCC",
   "source": "isic2019",
   "meta": {
    "modality": "dermoscopy",
    "age": "75",
    "sex": "male",
-   "site": "unknown",
+   "site": "head/neck",
    "fitzpatrick": "",
    "itch": "-1",
    "grew": "-1",
@@ -95,17 +95,17 @@
   }
  },
  {
-  "id": "PAT_875_1670_121",
-  "file": "PAT_875_1670_121.jpg",
+  "id": "PAT_443_864_894",
+  "file": "PAT_443_864_894.jpg",
   "label": "BCC",
   "source": "pad_ufes20",
   "meta": {
    "modality": "clinical",
-   "age": "61",
-   "sex": "male",
-   "site": "posterior torso",
-   "fitzpatrick": "2",
-   "itch": "1",
+   "age": "68",
+   "sex": "female",
+   "site": "head/neck",
+   "fitzpatrick": "3",
+   "itch": "0",
    "grew": "-1",
    "hurt": "0",
    "changed": "-1",
@@ -114,15 +114,15 @@
   }
  },
  {
-  "id": "ISIC_0058632",
-  "file": "ISIC_0058632.jpg",
+  "id": "ISIC_0027700",
+  "file": "ISIC_0027700.jpg",
   "label": "SCC",
   "source": "isic2019",
   "meta": {
    "modality": "dermoscopy",
-   "age": "60",
+   "age": "80",
    "sex": "male",
-   "site": "palms/soles",
+   "site": "upper extremity",
    "fitzpatrick": "",
    "itch": "-1",
    "grew": "-1",
@@ -133,15 +133,15 @@
   }
  },
  {
-  "id": "ISIC_0065888",
-  "file": "ISIC_0065888.jpg",
+  "id": "ISIC_0071976",
+  "file": "ISIC_0071976.jpg",
   "label": "SCC",
   "source": "isic2019",
   "meta": {
    "modality": "dermoscopy",
    "age": "75",
    "sex": "male",
-   "site": "upper extremity",
+   "site": "lower extremity",
    "fitzpatrick": "",
    "itch": "-1",
    "grew": "-1",
@@ -152,34 +152,34 @@
   }
  },
  {
-  "id": "PAT_500_947_77",
-  "file": "PAT_500_947_77.jpg",
+  "id": "PAT_679_1286_677",
+  "file": "PAT_679_1286_677.jpg",
   "label": "SCC",
   "source": "pad_ufes20",
   "meta": {
    "modality": "clinical",
-   "age": "67",
-   "sex": "female",
+   "age": "75",
+   "sex": "male",
    "site": "head/neck",
-   "fitzpatrick": "3",
-   "itch": "1",
-   "grew": "1",
-   "hurt": "1",
-   "changed": "0",
-   "bleed": "1",
+   "fitzpatrick": "2",
+   "itch": "0",
+   "grew": "0",
+   "hurt": "0",
+   "changed": "1",
+   "bleed": "0",
    "elevation": "1"
   }
  },
  {
-  "id": "ISIC_0073198",
-  "file": "ISIC_0073198.jpg",
+  "id": "ISIC_0070200",
+  "file": "ISIC_0070200.jpg",
   "label": "AK",
   "source": "isic2019",
   "meta": {
    "modality": "dermoscopy",
-   "age": "85",
-   "sex": "female",
-   "site": "unknown",
+   "age": "60",
+   "sex": "male",
+   "site": "head/neck",
    "fitzpatrick": "",
    "itch": "-1",
    "grew": "-1",
@@ -190,13 +190,13 @@
   }
  },
  {
-  "id": "ISIC_0065329",
-  "file": "ISIC_0065329.jpg",
+  "id": "ISIC_0067592",
+  "file": "ISIC_0067592.jpg",
   "label": "AK",
   "source": "isic2019",
   "meta": {
    "modality": "dermoscopy",
-   "age": "85",
+   "age": "80",
    "sex": "female",
    "site": "head/neck",
    "fitzpatrick": "",
@@ -209,16 +209,16 @@
   }
  },
  {
-  "id": "PAT_277_1309_814",
-  "file": "PAT_277_1309_814.jpg",
+  "id": "PAT_1498_1716_626",
+  "file": "PAT_1498_1716_626.jpg",
   "label": "AK",
   "source": "pad_ufes20",
   "meta": {
    "modality": "clinical",
-   "age": "65",
-   "sex": "female",
+   "age": "68",
+   "sex": "unknown",
    "site": "upper extremity",
-   "fitzpatrick": "2",
+   "fitzpatrick": "",
    "itch": "1",
    "grew": "0",
    "hurt": "0",
@@ -228,85 +228,9 @@
   }
  },
  {
-  "id": "ISIC_0030983",
-  "file": "ISIC_0030983.jpg",
+  "id": "ISIC_0032825",
+  "file": "ISIC_0032825.jpg",
   "label": "NV",
-  "source": "isic2019",
-  "meta": {
-   "modality": "dermoscopy",
-   "age": "65",
-   "sex": "male",
-   "site": "posterior torso",
-   "fitzpatrick": "",
-   "itch": "-1",
-   "grew": "-1",
-   "hurt": "-1",
-   "changed": "-1",
-   "bleed": "-1",
-   "elevation": "-1"
-  }
- },
- {
-  "id": "ISIC_0071647",
-  "file": "ISIC_0071647.jpg",
-  "label": "NV",
-  "source": "isic2019",
-  "meta": {
-   "modality": "dermoscopy",
-   "age": "10",
-   "sex": "female",
-   "site": "anterior torso",
-   "fitzpatrick": "",
-   "itch": "-1",
-   "grew": "-1",
-   "hurt": "-1",
-   "changed": "-1",
-   "bleed": "-1",
-   "elevation": "-1"
-  }
- },
- {
-  "id": "PAT_1364_1246_143",
-  "file": "PAT_1364_1246_143.jpg",
-  "label": "NV",
-  "source": "pad_ufes20",
-  "meta": {
-   "modality": "clinical",
-   "age": "17",
-   "sex": "unknown",
-   "site": "posterior torso",
-   "fitzpatrick": "",
-   "itch": "0",
-   "grew": "1",
-   "hurt": "0",
-   "changed": "0",
-   "bleed": "0",
-   "elevation": "1"
-  }
- },
- {
-  "id": "ISIC_0071900",
-  "file": "ISIC_0071900.jpg",
-  "label": "BKL",
-  "source": "isic2019",
-  "meta": {
-   "modality": "dermoscopy",
-   "age": "45",
-   "sex": "male",
-   "site": "head/neck",
-   "fitzpatrick": "",
-   "itch": "-1",
-   "grew": "-1",
-   "hurt": "-1",
-   "changed": "-1",
-   "bleed": "-1",
-   "elevation": "-1"
-  }
- },
- {
-  "id": "ISIC_0061114",
-  "file": "ISIC_0061114.jpg",
-  "label": "BKL",
   "source": "isic2019",
   "meta": {
    "modality": "dermoscopy",
@@ -323,53 +247,15 @@
   }
  },
  {
-  "id": "PAT_1406_1396_511",
-  "file": "PAT_1406_1396_511.jpg",
-  "label": "BKL",
-  "source": "pad_ufes20",
-  "meta": {
-   "modality": "clinical",
-   "age": "62",
-   "sex": "unknown",
-   "site": "head/neck",
-   "fitzpatrick": "",
-   "itch": "0",
-   "grew": "1",
-   "hurt": "0",
-   "changed": "0",
-   "bleed": "0",
-   "elevation": "1"
-  }
- },
- {
-  "id": "ISIC_0029973",
-  "file": "ISIC_0029973.jpg",
-  "label": "DF",
-  "source": "isic2019",
-  "meta": {
-   "modality": "dermoscopy",
-   "age": "60",
-   "sex": "male",
-   "site": "lower extremity",
-   "fitzpatrick": "",
-   "itch": "-1",
-   "grew": "-1",
-   "hurt": "-1",
-   "changed": "-1",
-   "bleed": "-1",
-   "elevation": "-1"
-  }
- },
- {
-  "id": "ISIC_0033847",
-  "file": "ISIC_0033847.jpg",
-  "label": "DF",
+  "id": "ISIC_0060943",
+  "file": "ISIC_0060943.jpg",
+  "label": "NV",
   "source": "isic2019",
   "meta": {
    "modality": "dermoscopy",
    "age": "45",
-   "sex": "male",
-   "site": "anterior torso",
+   "sex": "female",
+   "site": "head/neck",
    "fitzpatrick": "",
    "itch": "-1",
    "grew": "-1",
@@ -380,32 +266,32 @@
   }
  },
  {
-  "id": "ISIC_0053936",
-  "file": "ISIC_0053936.jpg",
-  "label": "DF",
-  "source": "isic2019",
+  "id": "PAT_958_1812_62",
+  "file": "PAT_958_1812_62.jpg",
+  "label": "NV",
+  "source": "pad_ufes20",
   "meta": {
-   "modality": "dermoscopy",
-   "age": "15",
-   "sex": "male",
-   "site": "anterior torso",
-   "fitzpatrick": "",
-   "itch": "-1",
+   "modality": "clinical",
+   "age": "66",
+   "sex": "female",
+   "site": "head/neck",
+   "fitzpatrick": "3",
+   "itch": "1",
    "grew": "-1",
-   "hurt": "-1",
+   "hurt": "0",
    "changed": "-1",
-   "bleed": "-1",
-   "elevation": "-1"
+   "bleed": "0",
+   "elevation": "0"
   }
  },
  {
-  "id": "ISIC_0033591",
-  "file": "ISIC_0033591.jpg",
-  "label": "VASC",
+  "id": "ISIC_0069276",
+  "file": "ISIC_0069276.jpg",
+  "label": "BKL",
   "source": "isic2019",
   "meta": {
    "modality": "dermoscopy",
-   "age": "80",
+   "age": "60",
    "sex": "female",
    "site": "lower extremity",
    "fitzpatrick": "",
@@ -418,14 +304,109 @@
   }
  },
  {
-  "id": "ISIC_0032890",
-  "file": "ISIC_0032890.jpg",
+  "id": "ISIC_0072740",
+  "file": "ISIC_0072740.jpg",
+  "label": "BKL",
+  "source": "isic2019",
+  "meta": {
+   "modality": "dermoscopy",
+   "age": "45",
+   "sex": "female",
+   "site": "anterior torso",
+   "fitzpatrick": "",
+   "itch": "-1",
+   "grew": "-1",
+   "hurt": "-1",
+   "changed": "-1",
+   "bleed": "-1",
+   "elevation": "-1"
+  }
+ },
+ {
+  "id": "PAT_1902_3790_168",
+  "file": "PAT_1902_3790_168.jpg",
+  "label": "BKL",
+  "source": "pad_ufes20",
+  "meta": {
+   "modality": "clinical",
+   "age": "66",
+   "sex": "unknown",
+   "site": "upper extremity",
+   "fitzpatrick": "",
+   "itch": "1",
+   "grew": "0",
+   "hurt": "0",
+   "changed": "0",
+   "bleed": "0",
+   "elevation": "0"
+  }
+ },
+ {
+  "id": "ISIC_0025594",
+  "file": "ISIC_0025594.jpg",
+  "label": "DF",
+  "source": "isic2019",
+  "meta": {
+   "modality": "dermoscopy",
+   "age": "65",
+   "sex": "female",
+   "site": "lower extremity",
+   "fitzpatrick": "",
+   "itch": "-1",
+   "grew": "-1",
+   "hurt": "-1",
+   "changed": "-1",
+   "bleed": "-1",
+   "elevation": "-1"
+  }
+ },
+ {
+  "id": "ISIC_0054247",
+  "file": "ISIC_0054247.jpg",
+  "label": "DF",
+  "source": "isic2019",
+  "meta": {
+   "modality": "dermoscopy",
+   "age": "40",
+   "sex": "male",
+   "site": "lower extremity",
+   "fitzpatrick": "",
+   "itch": "-1",
+   "grew": "-1",
+   "hurt": "-1",
+   "changed": "-1",
+   "bleed": "-1",
+   "elevation": "-1"
+  }
+ },
+ {
+  "id": "ISIC_0025668",
+  "file": "ISIC_0025668.jpg",
+  "label": "DF",
+  "source": "isic2019",
+  "meta": {
+   "modality": "dermoscopy",
+   "age": "65",
+   "sex": "male",
+   "site": "upper extremity",
+   "fitzpatrick": "",
+   "itch": "-1",
+   "grew": "-1",
+   "hurt": "-1",
+   "changed": "-1",
+   "bleed": "-1",
+   "elevation": "-1"
+  }
+ },
+ {
+  "id": "ISIC_0072430",
+  "file": "ISIC_0072430.jpg",
   "label": "VASC",
   "source": "isic2019",
   "meta": {
    "modality": "dermoscopy",
    "age": "70",
-   "sex": "female",
+   "sex": "male",
    "site": "lower extremity",
    "fitzpatrick": "",
    "itch": "-1",
@@ -437,15 +418,34 @@
   }
  },
  {
-  "id": "ISIC_0033135",
-  "file": "ISIC_0033135.jpg",
+  "id": "ISIC_0026068",
+  "file": "ISIC_0026068.jpg",
+  "label": "VASC",
+  "source": "isic2019",
+  "meta": {
+   "modality": "dermoscopy",
+   "age": "55",
+   "sex": "female",
+   "site": "anterior torso",
+   "fitzpatrick": "",
+   "itch": "-1",
+   "grew": "-1",
+   "hurt": "-1",
+   "changed": "-1",
+   "bleed": "-1",
+   "elevation": "-1"
+  }
+ },
+ {
+  "id": "ISIC_0026393",
+  "file": "ISIC_0026393.jpg",
   "label": "VASC",
   "source": "isic2019",
   "meta": {
    "modality": "dermoscopy",
    "age": "80",
-   "sex": "female",
-   "site": "lower extremity",
+   "sex": "male",
+   "site": "unknown",
    "fitzpatrick": "",
    "itch": "-1",
    "grew": "-1",
