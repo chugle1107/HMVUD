@@ -4,3 +4,4 @@ pandas>=2.0.0
 pillow>=10.0.0
 torch>=2.1.0
 torchvision>=0.16.0
+opencv-python-headless>=4.8   # tùy chọn: resize giống hệt lúc test DermNet/LG-EffNet

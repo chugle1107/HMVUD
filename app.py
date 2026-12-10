@@ -1,300 +1,232 @@
-"""Unified 4-Model Web Demo for Skin Lesion Classification (8 Classes, From Scratch).
+"""Web demo 4 mô hình của nhóm — phân loại tổn thương da 8 lớp (train từ đầu).
 
-Supports all 4 team models side-by-side + Ensemble:
-1. Clin-MobileViT-S (MobileViT-S + [CLIN] Prompt Token, 192px, 5.18M)
-2. DermNet (ResNet-18 + Multi-scale + AttnPool, 448px, 11.36M)
-3. LG-EffNet E (EfficientNet-B2 + Mid SegHead, 448px, 7.77M)
-4. HMV-DenseNet-121 (DenseNet-121 + ColorStem + StatGate, 192px, 8.75M)
+    python app.py            → http://127.0.0.1:5000
+    python app.py --lan      → mở cho máy khác cùng mạng (http://<IP máy>:5000)
 """
 from __future__ import annotations
 
+import argparse
 import base64
 import io
+import json
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
-import torch
-from flask import Flask, jsonify, render_template, request
-from PIL import Image
+from flask import Flask, jsonify, render_template, request, send_from_directory
+from PIL import Image, ImageOps
 
 DEMO_DIR = Path(__file__).resolve().parent
-VENDOR_CLIN_MOBILEVIT = DEMO_DIR / "vendor" / "clin_mobilevit"
-for p in (str(DEMO_DIR), str(VENDOR_CLIN_MOBILEVIT)):
-    if p not in sys.path:
-        sys.path.insert(0, p)
+sys.path.insert(0, str(DEMO_DIR))
 
-from adapters import DEVICE, MODEL_ORDER, MODEL_SPECS, get_adapter
-from dataset import (
-    CLASSES,
-    SEX_CATEGORIES,
-    SITE_CATEGORIES,
-    SYMPTOM_COLS,
-    shades_of_gray_gpu,
-)
+from adapters import DEVICE, MODEL_ORDER, MODEL_SPECS, get_adapter  # noqa: E402
+from dataset import CLASSES, SITE_CATEGORIES, SYMPTOM_COLS  # noqa: E402
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
 
-# Optional local dataset folder (for "Random Val Fold 0 sample" button)
+VIS_SIZE = 256
+SAMPLES_DIR = DEMO_DIR / "samples"
+SAMPLES: List[Dict[str, Any]] = json.loads((SAMPLES_DIR / "samples.json").read_text(encoding="utf-8")) \
+    if (SAMPLES_DIR / "samples.json").exists() else []
+
+# Bộ dữ liệu đầy đủ (tùy chọn) cho nút "ảnh ngẫu nhiên" — CHỈ lấy val fold 0, không bao giờ đụng tập test
 _CANDIDATE_DATASETS = [
     DEMO_DIR / "dermnet_dataset_384_v1",
     DEMO_DIR.parent / "dermnet_dataset_384_v1",
+    DEMO_DIR.parents[1] / "data" / "processed512",
 ]
-DATASET_DIR = next((d for d in _CANDIDATE_DATASETS if (d / "metadata.csv").exists()), DEMO_DIR / "dermnet_dataset_384_v1")
-IMAGES_DIR = DATASET_DIR / "images"
-METADATA_CSV = DATASET_DIR / "metadata.csv"
+DATASET_DIR = next((d for d in _CANDIDATE_DATASETS if (d / "metadata.csv").exists()), None)
 
 CLASS_INFO: Dict[str, Dict[str, str]] = {
-    "MEL": {
-        "en": "Melanoma",
-        "vi": "U hắc tố ác tính",
-        "risk": "malignant",
-        "risk_vi": "Ác tính — Nguy cơ cao",
-        "desc": "Ung thư da ác tính nguy hiểm nhất, cần khám chuyên khoa da liễu sớm.",
-    },
-    "BCC": {
-        "en": "Basal Cell Carcinoma",
-        "vi": "Ung thư biểu mô tế bào đáy",
-        "risk": "malignant",
-        "risk_vi": "Ác tính",
-        "desc": "Loại ung thư da phổ biến nhất, tiến triển chậm nhưng có thể xâm lấn tại chỗ.",
-    },
-    "SCC": {
-        "en": "Squamous Cell Carcinoma",
-        "vi": "Ung thư biểu mô tế bào vảy",
-        "risk": "malignant",
-        "risk_vi": "Ác tính",
-        "desc": "Ung thư da tế bào vảy, có nguy cơ di căn nếu không điều trị kịp thời.",
-    },
-    "AK": {
-        "en": "Actinic Keratosis",
-        "vi": "Dày sừng quang hóa",
-        "risk": "premalignant",
-        "risk_vi": "Tiền ác tính",
-        "desc": "Tổn thương tiền ung thư do tia UV, có thể tiến triển thành SCC.",
-    },
-    "NV": {
-        "en": "Melanocytic Nevus",
-        "vi": "Nốt ruồi sắc tố lành tính",
-        "risk": "benign",
-        "risk_vi": "Lành tính",
-        "desc": "Nốt ruồi lành tính phổ biến, thường chỉ cần theo dõi định kỳ.",
-    },
-    "BKL": {
-        "en": "Benign Keratosis-like Lesion",
-        "vi": "Tổn thương dày sừng lành tính",
-        "risk": "benign",
-        "risk_vi": "Lành tính",
-        "desc": "Bao gồm dày sừng tiết bã, đồi mồi lành tính, không phải ung thư.",
-    },
-    "DF": {
-        "en": "Dermatofibroma",
-        "vi": "U xơ da lành tính",
-        "risk": "benign",
-        "risk_vi": "Lành tính",
-        "desc": "Nốt xơ nhỏ lành tính dưới da, thường gặp ở chi dưới.",
-    },
-    "VASC": {
-        "en": "Vascular Lesion",
-        "vi": "Tổn thương mạch máu lành tính",
-        "risk": "benign",
-        "risk_vi": "Lành tính",
-        "desc": "U máu, giãn mao mạch hoặc xuất huyết lành tính trên da.",
-    },
+    "MEL": {"en": "Melanoma", "vi": "U hắc tố ác tính", "risk": "malignant", "risk_vi": "Ác tính",
+            "desc": "Ung thư da nguy hiểm nhất, cần khám chuyên khoa da liễu sớm."},
+    "BCC": {"en": "Basal Cell Carcinoma", "vi": "Ung thư biểu mô tế bào đáy", "risk": "malignant", "risk_vi": "Ác tính",
+            "desc": "Ung thư da phổ biến nhất, tiến triển chậm nhưng có thể xâm lấn tại chỗ."},
+    "SCC": {"en": "Squamous Cell Carcinoma", "vi": "Ung thư biểu mô tế bào vảy", "risk": "malignant", "risk_vi": "Ác tính",
+            "desc": "Ung thư da tế bào vảy, có nguy cơ di căn nếu không điều trị kịp thời."},
+    "AK": {"en": "Actinic Keratosis", "vi": "Dày sừng quang hóa", "risk": "premalignant", "risk_vi": "Tiền ác tính",
+           "desc": "Tổn thương tiền ung thư do tia UV, có thể tiến triển thành SCC."},
+    "NV": {"en": "Melanocytic Nevus", "vi": "Nốt ruồi lành tính", "risk": "benign", "risk_vi": "Lành tính",
+           "desc": "Nốt ruồi lành tính phổ biến, thường chỉ cần theo dõi định kỳ."},
+    "BKL": {"en": "Benign Keratosis", "vi": "Dày sừng lành tính", "risk": "benign", "risk_vi": "Lành tính",
+            "desc": "Gồm dày sừng tiết bã, đồi mồi — không phải ung thư."},
+    "DF": {"en": "Dermatofibroma", "vi": "U xơ da", "risk": "benign", "risk_vi": "Lành tính",
+           "desc": "Nốt xơ nhỏ lành tính dưới da, thường gặp ở chi dưới."},
+    "VASC": {"en": "Vascular Lesion", "vi": "Tổn thương mạch máu", "risk": "benign", "risk_vi": "Lành tính",
+             "desc": "U máu, giãn mao mạch hoặc xuất huyết lành tính."},
+}
+SITE_VI = {
+    "anterior torso": "Thân trước", "posterior torso": "Lưng", "lateral torso": "Hông/sườn",
+    "head/neck": "Đầu / cổ", "upper extremity": "Tay", "lower extremity": "Chân",
+    "palms/soles": "Lòng bàn tay / chân", "oral/genital": "Miệng / sinh dục",
 }
 
-_VAL_DF: Optional[pd.DataFrame] = None
+# ---------------------------------------------------------------- ảnh & lớp phủ
 
 
-def get_val_df() -> Optional[pd.DataFrame]:
-    """Load Validation Fold 0 ONLY (keeps Test split strictly sealed)."""
-    global _VAL_DF
-    if _VAL_DF is not None:
-        return _VAL_DF
-    if METADATA_CSV.exists():
-        df = pd.read_csv(METADATA_CSV)
-        _VAL_DF = df[(df["split"] == "train") & (df["fold"] == 0)].reset_index(drop=True)
-    return _VAL_DF
-
-
-def pil_to_data_url(img: Image.Image) -> str:
+def to_data_url(img: Image.Image, fmt: str = "JPEG") -> str:
     buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    img.save(buf, format=fmt, quality=90)
+    mime = "jpeg" if fmt == "JPEG" else "png"
+    return f"data:image/{mime};base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def make_mask_overlay(rgb_01: np.ndarray, mask_prob: np.ndarray) -> Image.Image:
-    alpha = np.clip(mask_prob * 0.62, 0.0, 0.62)[..., None]
-    heat = np.zeros_like(rgb_01)
-    heat[..., 0] = 1.0
-    heat[..., 1] = np.clip(1.0 - mask_prob * 0.75, 0.15, 0.85)
-    heat[..., 2] = 0.1
-    blended = rgb_01 * (1.0 - alpha) + heat * alpha
+def _jet(v: np.ndarray) -> np.ndarray:
+    """Colormap kiểu jet (không cần matplotlib). v ∈ [0,1] → RGB ∈ [0,1]."""
+    r = np.clip(1.5 - np.abs(4 * v - 3), 0, 1)
+    g = np.clip(1.5 - np.abs(4 * v - 2), 0, 1)
+    b = np.clip(1.5 - np.abs(4 * v - 1), 0, 1)
+    return np.stack([r, g, b], axis=-1)
 
-    binary = (mask_prob >= 0.5).astype(np.uint8)
+
+def cam_overlay(rgb: np.ndarray, cam: np.ndarray) -> Image.Image:
+    alpha = (0.25 + 0.45 * cam)[..., None]
+    out = rgb * (1 - alpha) + _jet(cam) * alpha
+    return Image.fromarray(np.clip(out * 255, 0, 255).astype(np.uint8))
+
+
+def mask_overlay(rgb: np.ndarray, mask: np.ndarray) -> Image.Image:
+    tint = np.array([0.0, 0.85, 0.75])
+    alpha = np.clip(mask * 0.45, 0, 0.45)[..., None]
+    out = rgb * (1 - alpha) + tint * alpha
+    binary = mask >= 0.5
     if binary.any():
-        padded = np.pad(binary, 1, mode="constant")
-        eroded = (
-            padded[1:-1, 1:-1]
-            & padded[:-2, 1:-1]
-            & padded[2:, 1:-1]
-            & padded[1:-1, :-2]
-            & padded[1:-1, 2:]
-        )
-        edge = (binary - eroded) > 0
-        blended[edge] = np.array([1.0, 0.95, 0.25])
-
-    return Image.fromarray(np.clip(blended * 255.0, 0, 255).astype(np.uint8))
+        pad = np.pad(binary, 1)
+        inner = pad[1:-1, 1:-1] & pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:]
+        edge = binary & ~inner
+        edge = edge | np.roll(edge, 1, 0) | np.roll(edge, 1, 1)  # viền dày 2px cho dễ nhìn trên máy chiếu
+        out[edge] = [1.0, 0.92, 0.2]
+    return Image.fromarray(np.clip(out * 255, 0, 255).astype(np.uint8))
 
 
-def format_probs(probs_np: np.ndarray) -> Dict[str, Any]:
-    order = np.argsort(-probs_np)
-    top_idx = int(order[0])
-    top_code = CLASSES[top_idx]
-    preds = []
-    for idx in order:
-        code = CLASSES[int(idx)]
-        info = CLASS_INFO[code]
-        preds.append(
-            {
-                "code": code,
-                "en": info["en"],
-                "vi": info["vi"],
-                "risk": info["risk"],
-                "risk_vi": info["risk_vi"],
-                "prob": round(float(probs_np[int(idx)]) * 100.0, 2),
-            }
-        )
+def format_probs(probs: np.ndarray) -> Dict[str, Any]:
+    order = np.argsort(-probs)
+    top = CLASSES[int(order[0])]
     return {
-        "top_class": {
-            "code": top_code,
-            **CLASS_INFO[top_code],
-            "prob": round(float(probs_np[top_idx]) * 100.0, 2),
-        },
-        "predictions": preds,
+        "top_class": {"code": top, **CLASS_INFO[top], "prob": round(float(probs[order[0]]) * 100, 2)},
+        "predictions": [{"code": CLASSES[int(i)], **CLASS_INFO[CLASSES[int(i)]], "prob": round(float(probs[int(i)]) * 100, 2)}
+                        for i in order],
+        "probs": {c: round(float(probs[i]) * 100, 2) for i, c in enumerate(CLASSES)},
     }
 
 
-def make_base_visuals(pil_img: Image.Image, size: int = 192) -> Dict[str, Any]:
-    img_rgb = pil_img.convert("RGB").resize((size, size), Image.BILINEAR)
-    arr_u8 = np.array(img_rgb, dtype=np.uint8, copy=True)
-    x_01 = torch.from_numpy(arr_u8).permute(2, 0, 1).unsqueeze(0).to(DEVICE, dtype=torch.float32).div_(255.0)
-    with torch.no_grad():
-        sog_01 = shades_of_gray_gpu(x_01, p=6)
-    sog_np = sog_01[0].permute(1, 2, 0).cpu().numpy()
-    sog_pil = Image.fromarray(np.clip(sog_np * 255.0, 0, 255).astype(np.uint8))
-    return {
-        "rgb_01": arr_u8.astype(np.float32) / 255.0,
-        "original": pil_to_data_url(img_rgb),
-        "sog": pil_to_data_url(sog_pil),
-    }
+# ---------------------------------------------------------------- đọc request
 
 
 def load_request_image() -> Optional[Image.Image]:
     if "image" in request.files and request.files["image"].filename:
-        return Image.open(request.files["image"].stream).convert("RGB")
-    sample_id = request.form.get("sample_id", "").strip()
+        img = Image.open(request.files["image"].stream)
+        return ImageOps.exif_transpose(img).convert("RGB")  # ảnh điện thoại hay bị xoay theo EXIF
+    sample_id = Path(request.form.get("sample_id", "").strip()).name
     if sample_id:
-        safe_id = Path(sample_id).name
-        for ext in (".jpg", ".png", ".jpeg"):
-            p = IMAGES_DIR / f"{safe_id}{ext}"
-            if p.exists():
-                return Image.open(p).convert("RGB")
+        for d in [SAMPLES_DIR] + ([DATASET_DIR / "images"] if DATASET_DIR else []):
+            for ext in (".jpg", ".png", ".jpeg"):
+                p = d / f"{sample_id}{ext}"
+                if p.exists():
+                    return Image.open(p).convert("RGB")
     return None
 
 
-def parse_meta_from_form() -> Dict[str, Any]:
-    meta: Dict[str, Any] = {
-        "modality": request.form.get("modality", "dermoscopy"),
-        "age": request.form.get("age", ""),
-        "sex": request.form.get("sex", "unknown"),
-        "site": request.form.get("site", "unknown"),
-        "fitzpatrick": request.form.get("fitzpatrick", ""),
-    }
+def parse_meta() -> Dict[str, Any]:
+    meta = {k: request.form.get(k, d) for k, d in
+            [("modality", "dermoscopy"), ("age", ""), ("sex", "unknown"), ("site", "unknown"), ("fitzpatrick", "")]}
     for s in SYMPTOM_COLS:
         meta[s] = request.form.get(s, "-1")
     return meta
 
 
+# ---------------------------------------------------------------- routes
+
+
 @app.route("/")
 def index():
-    val_df = get_val_df()
-    models_ui = [
-        {
-            "id": mid,
-            "name": MODEL_SPECS[mid]["name"],
-            "backbone": MODEL_SPECS[mid]["backbone"],
-            "img_size": MODEL_SPECS[mid]["img_size"],
-            "val_bacc_ref": MODEL_SPECS[mid]["val_bacc_ref"],
-        }
-        for mid in MODEL_ORDER
-    ]
+    models_ui = [{k: MODEL_SPECS[m][k] for k in ("id", "name", "short_name", "backbone", "img_size",
+                                                  "val_bacc_ref", "test_bacc_ref", "color")}
+                 for m in MODEL_ORDER]
+    for m in models_ui:
+        ad = get_adapter(m["id"])
+        m["params_m"] = ad.params_m
     return render_template(
-        "index.html",
-        classes=CLASSES,
-        class_info=CLASS_INFO,
-        sex_categories=SEX_CATEGORIES,
-        site_categories=SITE_CATEGORIES,
-        symptom_cols=SYMPTOM_COLS,
-        models=models_ui,
-        has_dataset=val_df is not None and len(val_df) > 0,
-        device=str(DEVICE).upper(),
+        "index.html", classes=CLASSES, class_info=CLASS_INFO, site_categories=SITE_CATEGORIES, site_vi=SITE_VI,
+        symptom_cols=SYMPTOM_COLS, models=models_ui, samples=SAMPLES, has_dataset=DATASET_DIR is not None,
+        device="GPU (CUDA)" if DEVICE.type == "cuda" else "CPU",
     )
+
+
+@app.route("/samples/<path:fname>")
+def sample_file(fname):
+    return send_from_directory(SAMPLES_DIR, fname)
+
+
+_VAL_DF: Optional[pd.DataFrame] = None
 
 
 @app.route("/api/random_sample")
 def random_sample():
-    val_df = get_val_df()
-    if val_df is None or len(val_df) == 0:
-        return jsonify({"error": "Không tìm thấy thư mục dermnet_dataset_384_v1 trên máy."}), 404
-
-    cls_filter = request.args.get("class_name", "ALL").strip().upper()
-    sub = val_df[val_df["label_name"] == cls_filter] if cls_filter in CLASSES else val_df
-    if len(sub) == 0:
-        sub = val_df
-
+    global _VAL_DF
+    if DATASET_DIR is None:
+        return jsonify({"error": "Không có bộ dữ liệu đầy đủ trên máy — dùng thư viện ảnh mẫu bên trên."}), 404
+    if _VAL_DF is None:
+        df = pd.read_csv(DATASET_DIR / "metadata.csv")
+        _VAL_DF = df[(df["split"] == "train") & (df["fold"] == 0)].reset_index(drop=True)
+    cls = request.args.get("class_name", "ALL").strip().upper()
+    sub = _VAL_DF[_VAL_DF["label_name"] == cls] if cls in CLASSES else _VAL_DF
     row = sub.sample(n=1).iloc[0]
     img_id = str(row["image_id"])
-    img_path = IMAGES_DIR / f"{img_id}.jpg"
-    if not img_path.exists():
-        img_path = IMAGES_DIR / f"{img_id}.png"
-    if not img_path.exists():
+    img_path = next((DATASET_DIR / "images" / f"{img_id}{e}" for e in (".jpg", ".png")
+                     if (DATASET_DIR / "images" / f"{img_id}{e}").exists()), None)
+    if img_path is None:
         return jsonify({"error": f"Không tìm thấy file ảnh: {img_id}"}), 404
-
     img = Image.open(img_path).convert("RGB")
-    img.thumbnail((384, 384))
+    img.thumbnail((512, 512))
 
-    def clean_val(v, default=""):
-        return default if pd.isna(v) else v
+    def val(k, d):
+        v = row.get(k, d)
+        return d if pd.isna(v) else v
 
-    age_val = clean_val(row.get("age", np.nan), "")
-    fitz_val = clean_val(row.get("fitzpatrick", np.nan), "")
-    meta = {
-        "modality": str(clean_val(row.get("modality", "dermoscopy"), "dermoscopy")).lower(),
-        "age": "" if age_val == "" else str(int(float(age_val))),
-        "sex": str(clean_val(row.get("sex", "unknown"), "unknown")).lower(),
-        "site": str(clean_val(row.get("site", "unknown"), "unknown")).lower(),
-        "fitzpatrick": "" if fitz_val == "" else str(int(float(fitz_val))),
-    }
+    meta = {"modality": str(val("modality", "dermoscopy")).lower(),
+            "age": "" if val("age", "") == "" else str(int(float(val("age", 0)))),
+            "sex": str(val("sex", "unknown")).lower(), "site": str(val("site", "unknown")).lower(),
+            "fitzpatrick": "" if val("fitzpatrick", "") == "" else str(int(float(val("fitzpatrick", 0))))}
     for s in SYMPTOM_COLS:
-        meta[s] = str(int(float(clean_val(row.get(s, -1), -1))))
+        meta[s] = str(int(float(val(s, -1))))
+    return jsonify({"id": img_id, "label": str(row["label_name"]), "source": str(row.get("source", "")),
+                    "meta": meta, "preview_url": to_data_url(img)})
 
-    gt_code = str(row["label_name"])
-    return jsonify(
-        {
-            "sample_id": img_id,
-            "source": str(row.get("source", "")),
-            "ground_truth": {
-                "code": gt_code,
-                **CLASS_INFO.get(gt_code, {"en": gt_code, "vi": gt_code, "risk": "benign", "risk_vi": ""}),
-            },
-            "metadata": meta,
-            "preview_url": pil_to_data_url(img),
-        }
-    )
+
+_ALL_DF: Optional[pd.DataFrame] = None
+
+
+@app.route("/api/lookup")
+def lookup():
+    """Tên file chứa mã ảnh (ISIC_xxx / PAT_xxx) → nhãn thật + metadata thật, nếu có bộ dữ liệu trên máy."""
+    global _ALL_DF
+    import re
+    name = Path(request.args.get("name", "")).stem
+    label = next((c for c in CLASSES if name.upper().startswith(c + "_")), None)
+    out: Dict[str, Any] = {"label": label, "meta": None}
+    m = re.search(r"(ISIC_\d+(?:_downsampled)?|PAT_\d+_\d+_\d+)", name)
+    if m and DATASET_DIR is not None:
+        if _ALL_DF is None:
+            _ALL_DF = pd.read_csv(DATASET_DIR / "metadata.csv").drop_duplicates("image_id").set_index("image_id")
+        if m.group(1) in _ALL_DF.index:
+            row = _ALL_DF.loc[m.group(1)]
+
+            def val(k, d):
+                v = row.get(k, d)
+                return d if pd.isna(v) else v
+
+            meta = {"modality": str(val("modality", "dermoscopy")).lower(),
+                    "age": "" if val("age", "") == "" else str(int(float(val("age", 0)))),
+                    "sex": str(val("sex", "unknown")).lower(), "site": str(val("site", "unknown")).lower(),
+                    "fitzpatrick": "" if val("fitzpatrick", "") == "" else str(int(float(val("fitzpatrick", 0))))}
+            for s in SYMPTOM_COLS:
+                meta[s] = str(int(float(val(s, -1))))
+            out.update(meta=meta, label=label or str(row["label_name"]), split=str(row.get("split", "")))
+    return jsonify(out)
 
 
 @app.route("/api/predict", methods=["POST"])
@@ -304,69 +236,63 @@ def predict():
     except Exception as exc:
         return jsonify({"error": f"Không đọc được file ảnh: {exc}"}), 400
     if pil_img is None:
-        return jsonify({"error": "Vui lòng tải lên một ảnh hoặc chọn ảnh mẫu từ tập Validation."}), 400
+        return jsonify({"error": "Hãy tải một ảnh lên hoặc chọn ảnh mẫu trước."}), 400
 
-    meta_dict = parse_meta_from_form()
-    mode = request.form.get("mode", "compare_all").strip()
-    model_id = request.form.get("model_id", "clin_mobilevit").strip()
-    use_tta = request.form.get("use_tta", "false").lower() == "true"
+    meta = parse_meta()
+    use_tta = request.form.get("use_tta", "false") == "true"
+    want_cam = request.form.get("use_cam", "true") == "true"
+    ids = [m for m in request.form.get("models", ",".join(MODEL_ORDER)).split(",") if m in MODEL_SPECS] or MODEL_ORDER
 
-    base_vis = make_base_visuals(pil_img, size=192)
-    target_ids: List[str] = MODEL_ORDER if mode == "compare_all" else [model_id]
-
-    results: List[Dict[str, Any]] = []
-    all_probs: List[np.ndarray] = []
-
+    vis_rgb = np.asarray(pil_img.resize((VIS_SIZE, VIS_SIZE), Image.BILINEAR), dtype=np.float32) / 255.0
+    results, all_probs = [], []
     try:
-        for mid in target_ids:
+        for mid in ids:
             ad = get_adapter(mid)
-            probs, mask_prob, ms = ad.predict(pil_img, meta_dict, use_tta=use_tta, mask_size=192)
-            all_probs.append(probs)
-            formatted = format_probs(probs)
-            mask_url = (
-                pil_to_data_url(make_mask_overlay(base_vis["rgb_01"], mask_prob))
-                if mask_prob is not None
-                else None
-            )
-            results.append(
-                {
-                    "model_id": mid,
-                    "name": ad.spec["name"],
-                    "short_name": ad.spec["short_name"],
-                    "backbone": ad.spec["backbone"],
-                    "img_size": ad.spec["img_size"],
-                    "params_m": ad.params_m,
-                    "epoch": ad.epoch,
-                    "val_bacc_ref": ad.spec["val_bacc_ref"],
-                    "color": ad.spec["color"],
-                    "inference_ms": round(ms, 1),
-                    "mask_overlay": mask_url,
-                    **formatted,
-                }
-            )
+            r = ad.run(pil_img, meta, use_tta=use_tta, want_cam=want_cam, out_size=VIS_SIZE)
+            all_probs.append(r["probs"])
+            results.append({
+                "model_id": mid, **{k: ad.spec[k] for k in ("name", "short_name", "backbone", "img_size",
+                                                            "val_bacc_ref", "test_bacc_ref", "color")},
+                "params_m": ad.params_m, "inference_ms": round(r["ms"], 1),
+                "mask_overlay": to_data_url(mask_overlay(vis_rgb, r["mask"])) if r["mask"] is not None else None,
+                "cam_overlay": to_data_url(cam_overlay(vis_rgb, r["cam"])) if r["cam"] is not None else None,
+                "lesion_area": round(float((r["mask"] >= 0.5).mean()) * 100, 1) if r["mask"] is not None else None,
+                **format_probs(r["probs"]),
+            })
     except Exception as exc:
         return jsonify({"error": f"Lỗi khi chạy mô hình: {exc}"}), 500
 
+    # Đồng thuận: bao nhiêu mô hình cùng chọn một lớp
+    tops = [r["top_class"]["code"] for r in results]
+    vote_code = max(set(tops), key=lambda c: (tops.count(c), sum(p[CLASSES.index(c)] for p in all_probs)))
     payload: Dict[str, Any] = {
-        "mode": mode,
-        "device": str(DEVICE).upper(),
         "use_tta": use_tta,
-        "visuals": {"original": base_vis["original"], "sog": base_vis["sog"]},
+        "original": to_data_url(Image.fromarray((vis_rgb * 255).astype(np.uint8))),
         "models": results,
+        "consensus": {"code": vote_code, **CLASS_INFO[vote_code], "votes": tops.count(vote_code), "total": len(tops),
+                      "voters": [r["short_name"] for r in results if r["top_class"]["code"] == vote_code]},
+        "total_ms": round(sum(r["inference_ms"] for r in results), 1),
     }
-
-    if len(all_probs) > 1:
-        ens_probs = np.mean(np.stack(all_probs, axis=0), axis=0)
-        payload["ensemble"] = {
-            **format_probs(ens_probs),
-            "total_ms": round(sum(r["inference_ms"] for r in results), 1),
-        }
-
+    if len(all_probs) > 1:  # chỉ để tham khảo — mỗi mô hình của nhóm là một mô hình đơn
+        payload["ensemble"] = format_probs(np.mean(np.stack(all_probs), axis=0))
     return jsonify(payload)
 
 
+def warmup():
+    dummy = Image.fromarray((np.random.default_rng(0).random((384, 512, 3)) * 255).astype(np.uint8))
+    for mid in MODEL_ORDER:
+        ad = get_adapter(mid)
+        ad.run(dummy, {}, want_cam=True)
+        print(f"  ✓ {ad.spec['name']:<32} {ad.params_m:>6}M tham số")
+
+
 if __name__ == "__main__":
-    print(f"[Team 4-Model Demo] Preloading Clin-MobileViT-S on {DEVICE} (others lazy-load on demand)...")
-    get_adapter("clin_mobilevit")
-    print("[Team 4-Model Demo] Ready! Open http://127.0.0.1:5000 in your browser.")
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lan", action="store_true", help="mở cho máy khác trong cùng mạng LAN")
+    ap.add_argument("--port", type=int, default=5000)
+    args = ap.parse_args()
+    print(f"[Demo] Nạp và làm nóng 4 mô hình trên {DEVICE} ...")
+    warmup()
+    host = "0.0.0.0" if args.lan else "127.0.0.1"
+    print(f"[Demo] Sẵn sàng! Mở http://127.0.0.1:{args.port}" + ("  (máy khác: http://<IP máy này>:%d)" % args.port if args.lan else ""))
+    app.run(host=host, port=args.port, debug=False, threaded=False)
