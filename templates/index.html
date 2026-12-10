@@ -1,693 +1,503 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Demo Nhóm (4 Mô Hình) — Phân Loại Tổn Thương Da 8 Lớp</title>
-  <style>
-    :root {
-      --bg: #f4f7fb;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #0284c7;
-      --primary-hover: #0369a1;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --warn: #d97706;
-      --warn-bg: #fffbeb;
-      --safe: #059669;
-      --safe-bg: #ecfdf5;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    header {
-      background: linear-gradient(135deg, #0f172a 0%, #0369a1 60%, #0d9488 100%);
-      color: #fff;
-      padding: 18px 26px;
-      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.16);
-    }
-    .header-inner {
-      max-width: 1360px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    header h1 { margin: 0; font-size: 1.3rem; font-weight: 700; }
-    header p { margin: 3px 0 0; font-size: 0.85rem; opacity: 0.9; }
-    .pill {
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-    main {
-      max-width: 1360px;
-      margin: 22px auto;
-      padding: 0 18px 40px;
-      display: grid;
-      grid-template-columns: 400px 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (max-width: 1024px) { main { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-    }
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 1rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .dropzone {
-      border: 2px dashed #cbd5e1;
-      border-radius: 12px;
-      padding: 16px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s;
-      background: #f8fafc;
-    }
-    .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: #f0f9ff; }
-    .dropzone img {
-      max-width: 100%;
-      max-height: 200px;
-      border-radius: 8px;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto 8px;
-    }
-    .sample-bar { display: flex; gap: 8px; margin-top: 10px; }
-    select, input[type="number"] {
-      width: 100%;
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.85rem;
-      background: #fff;
-      color: var(--text);
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 12px;
-      border-radius: 9px;
-      border: 1px solid transparent;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; padding: 11px; font-size: 0.94rem; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-compare {
-      background: linear-gradient(135deg, #0284c7, #0d9488);
-      color: #fff;
-      width: 100%;
-      padding: 12px;
-      font-size: 0.95rem;
-    }
-    .btn-compare:hover { filter: brightness(1.06); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); white-space: nowrap; }
-    .btn-outline:hover { background: #f1f5f9; }
-    .btn-sm { padding: 4px 10px; font-size: 0.76rem; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
-    .field label { display: block; font-size: 0.74rem; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
-    .section-sep { border-top: 1px solid var(--border); margin: 14px 0; padding-top: 12px; }
-    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; margin: 10px 0 12px; }
-    .gt-banner {
-      margin-top: 10px;
-      padding: 8px 11px;
-      border-radius: 8px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      font-size: 0.82rem;
-      color: #1e40af;
-      display: none;
-    }
-    .empty-state { text-align: center; padding: 72px 20px; color: var(--muted); }
-    .result-hero {
-      padding: 16px 18px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .result-hero.malignant { background: var(--danger-bg); border-color: #fecaca; }
-    .result-hero.premalignant { background: var(--warn-bg); border-color: #fde68a; }
-    .result-hero.benign { background: var(--safe-bg); border-color: #a7f3d0; }
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-    }
-    .badge.malignant { background: var(--danger); color: #fff; }
-    .badge.premalignant { background: var(--warn); color: #fff; }
-    .badge.benign { background: var(--safe); color: #fff; }
-    .big-prob { font-size: 1.9rem; font-weight: 800; line-height: 1; }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DermLab — So sánh 4 mô hình phân loại tổn thương da</title>
+<style>
+  :root {
+    --bg: #f3f5f8; --card: #fff; --ink: #0b1220; --muted: #5b6678; --line: #e3e8ef; --soft: #f7f9fb;
+    --brand: #0f766e; --brand-2: #115e59; --accent: #0ea5e9;
+    --mal: #dc2626; --mal-bg: #fef2f2; --pre: #d97706; --pre-bg: #fffbeb; --ben: #059669; --ben-bg: #ecfdf5;
+    --radius: 14px; --shadow: 0 1px 2px rgba(11,18,32,.05), 0 4px 16px rgba(11,18,32,.05);
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 15px; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; line-height: 1.45; }
+  button, select, input { font: inherit; color: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
 
-    /* 4-Model Comparison Grid */
-    .compare-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-    @media (max-width: 720px) { .compare-grid { grid-template-columns: 1fr; } }
-    .model-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      background: #fcfdff;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .model-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
-    .model-title { font-weight: 700; font-size: 0.94rem; }
-    .model-sub { font-size: 0.73rem; color: var(--muted); }
-    .model-body {
-      display: grid;
-      grid-template-columns: 112px 1fr;
-      gap: 12px;
-      align-items: center;
-    }
-    .model-body img {
-      width: 112px;
-      height: 112px;
-      border-radius: 8px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-    }
-    .mini-row {
-      display: grid;
-      grid-template-columns: 42px 1fr 44px;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      margin-top: 4px;
-    }
-    .prob-row {
-      display: grid;
-      grid-template-columns: 52px 1fr 54px;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-      font-size: 0.84rem;
-    }
-    .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; }
-    .bar-fill.malignant { background: var(--danger); }
-    .bar-fill.premalignant { background: var(--warn); }
-    .bar-fill.benign { background: var(--primary); }
-    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.72rem; color: var(--muted); }
-    .chip { background: #f1f5f9; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
-    .chip.fast { background: #e0f2fe; color: #0369a1; }
-    .visuals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
-    .vis-box { border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; background: #f8fafc; }
-    .vis-box img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; display: block; }
-    .vis-box span { display: block; margin-top: 6px; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
-    .error-box {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border: 1px solid #fecaca;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 14px;
-      font-size: 0.85rem;
-      display: none;
-    }
-    footer { text-align: center; font-size: 0.77rem; color: var(--muted); padding: 0 20px 28px; }
-  </style>
+  /* header */
+  header { background: #0b1220; color: #e6edf6; }
+  .hwrap { max-width: 1480px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+    background: conic-gradient(from 210deg, #0ea5e9, #10b981, #a855f7, #f59e0b, #0ea5e9); font-weight: 800; color: #0b1220; }
+  .logo h1 { margin: 0; font-size: 1.12rem; letter-spacing: -.01em; }
+  .logo p { margin: 0; font-size: .78rem; color: #93a3b8; }
+  .hchips { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .hchip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: #162033;
+    font-size: .76rem; font-weight: 600; color: #cdd7e4; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+  main { max-width: 1480px; margin: 0 auto; padding: 20px 24px 40px; display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .pad { padding: 16px 18px; }
+  .left { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+  @media (max-width: 1100px) { .left { position: static; max-height: none; } }
+  .step { display: flex; align-items: center; gap: 9px; margin: 0 0 10px; font-size: .92rem; font-weight: 700; }
+  .step b { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: .74rem; }
+  .step .sp { margin-left: auto; }
+  .sep { border-top: 1px solid var(--line); }
+
+  /* dropzone */
+  .drop { position: relative; border: 2px dashed #c9d3df; border-radius: 12px; background: var(--soft); cursor: pointer;
+    aspect-ratio: 4 / 3; display: grid; place-items: center; text-align: center; overflow: hidden; transition: .15s; }
+  .drop:hover, .drop.over { border-color: var(--brand); background: #effaf8; }
+  .drop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0b1220; }
+  .drop .hint { padding: 16px; font-size: .86rem; color: var(--muted); }
+  .drop .hint strong { display: block; color: var(--ink); font-size: .95rem; margin-bottom: 2px; }
+  .kbd { display: inline-block; padding: 0 6px; border: 1px solid #cbd5e1; border-bottom-width: 2px; border-radius: 5px; font-size: .72rem; background: #fff; }
+  .imgtag { position: absolute; left: 8px; bottom: 8px; right: 8px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 2; }
+  .tag { padding: 3px 8px; border-radius: 6px; font-size: .72rem; font-weight: 700; background: rgba(11,18,32,.78); color: #fff; backdrop-filter: blur(4px); }
+
+  /* gallery */
+  .filters { display: flex; gap: 5px; flex-wrap: wrap; margin: 12px 0 8px; }
+  .fchip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 2px 9px; font-size: .72rem; font-weight: 700; cursor: pointer; }
+  .fchip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .thumb { position: relative; border: 2px solid transparent; border-radius: 8px; overflow: hidden; cursor: pointer; aspect-ratio: 1; padding: 0; background: #ddd; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb span { position: absolute; left: 2px; bottom: 2px; font-size: .6rem; font-weight: 800; padding: 0 4px; border-radius: 4px; background: rgba(11,18,32,.75); color: #fff; }
+  .thumb.sel { border-color: var(--brand); box-shadow: 0 0 0 2px #99f6e4; }
+  .thumb:hover { filter: brightness(1.08); }
+
+  /* form */
+  details summary { cursor: pointer; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  .chev { transition: .2s; color: var(--muted); display: inline-flex; }
+  details[open] .chev { transform: rotate(90deg); }
+  .metasum { font-size: .74rem; color: var(--muted); font-weight: 500; margin-left: 31px; margin-top: -6px; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .f label { display: block; font-size: .7rem; font-weight: 700; color: var(--muted); margin-bottom: 2px; text-transform: uppercase; letter-spacing: .03em; }
+  .f select, .f input { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: .84rem; }
+  .seg3 { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg3 button { border: 0; background: #fff; padding: 4px 0; font-size: .72rem; cursor: pointer; }
+  .seg3 button + button { border-left: 1px solid var(--line); }
+  .seg3 button.on { background: var(--ink); color: #fff; font-weight: 700; }
+
+  .mpick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .mpick label { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font-size: .8rem; font-weight: 600; cursor: pointer; }
+  .mpick input { accent-color: var(--brand); }
+  .opts { display: flex; gap: 14px; margin: 10px 0 12px; font-size: .82rem; flex-wrap: wrap; }
+  .opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .opts input { accent-color: var(--brand); }
+  .run { width: 100%; border: 0; border-radius: 11px; padding: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; color: #fff;
+    background: linear-gradient(135deg, var(--brand), #0e7490); box-shadow: 0 6px 16px rgba(15,118,110,.25); display: flex; justify-content: center; align-items: center; gap: 10px; }
+  .run:hover { filter: brightness(1.06); } .run:disabled { opacity: .6; cursor: wait; }
+  .run .kbd { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.35); color: #fff; }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 10px; font-size: .76rem; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: var(--soft); }
+
+  /* results */
+  .empty { padding: 90px 24px; text-align: center; color: var(--muted); }
+  .empty .big { font-size: 2.6rem; }
+  .empty h3 { color: var(--ink); margin: 8px 0 6px; }
+  .steps3 { display: flex; justify-content: center; gap: 26px; margin-top: 18px; font-size: .84rem; flex-wrap: wrap; }
+  .steps3 div b { display: block; color: var(--ink); font-size: 1.3rem; }
+  .err { display: none; margin: 0 0 14px; padding: 11px 14px; border-radius: 10px; background: var(--mal-bg); color: var(--mal); border: 1px solid #fecaca; font-size: .88rem; }
+
+  .hero { display: grid; grid-template-columns: 1fr auto; gap: 16px; padding: 18px 20px; border-radius: var(--radius); border: 1px solid var(--line); margin-bottom: 16px; }
+  .hero.malignant { background: linear-gradient(135deg, #fff 0%, var(--mal-bg) 100%); border-color: #fecaca; }
+  .hero.premalignant { background: linear-gradient(135deg, #fff 0%, var(--pre-bg) 100%); border-color: #fde68a; }
+  .hero.benign { background: linear-gradient(135deg, #fff 0%, var(--ben-bg) 100%); border-color: #a7f3d0; }
+  .eyebrow { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .hero h2 { margin: 4px 0 2px; font-size: 1.55rem; letter-spacing: -.02em; }
+  .hero h2 small { font-size: .95rem; color: var(--muted); font-weight: 500; }
+  .hero p { margin: 4px 0 0; font-size: .86rem; color: var(--muted); }
+  .votes { text-align: right; }
+  .votes .n { font-size: 2.4rem; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+  .votes .n small { font-size: 1.1rem; color: var(--muted); }
+  .pips { display: flex; gap: 4px; justify-content: flex-end; margin-top: 6px; }
+  .pip { width: 22px; height: 6px; border-radius: 3px; background: #dbe2ea; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .7rem; font-weight: 800; color: #fff; vertical-align: middle; }
+  .badge.malignant { background: var(--mal); } .badge.premalignant { background: var(--pre); } .badge.benign { background: var(--ben); }
+  .gt { margin: 10px 8px 0 0; display: inline-flex; gap: 8px; align-items: center; font-size: .84rem; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+
+  .toolbar { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; flex-wrap: wrap; }
+  .toolbar h3 { margin: 0; font-size: 1rem; }
+  .viewsw { margin-left: auto; display: inline-flex; background: #e9eef4; border-radius: 10px; padding: 3px; }
+  .viewsw button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: .8rem; font-weight: 700; color: var(--muted); cursor: pointer; }
+  .viewsw button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .legend { font-size: .72rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .jet { width: 70px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #00f, #0ff, #ff0, #f00); }
+
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 1400px) { .grid4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .grid4 { grid-template-columns: 1fr; } }
+  .mcard { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .mcard.agree { box-shadow: 0 0 0 2px #99f6e4 inset; }
+  .mhead { padding: 10px 12px 8px; border-top: 4px solid; }
+  .mname { font-weight: 800; font-size: .93rem; display: flex; align-items: center; gap: 6px; }
+  .msub { font-size: .7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mimg { position: relative; aspect-ratio: 1; background: #0b1220; }
+  .mimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mimg .tag { position: absolute; top: 8px; left: 8px; }
+  .mimg .verdict { position: absolute; top: 8px; right: 8px; }
+  .mbody { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .mtop { display: flex; align-items: baseline; gap: 8px; }
+  .mtop .code { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; }
+  .mtop .p { margin-left: auto; font-size: 1.35rem; font-weight: 800; }
+  .mtop .vi { font-size: .8rem; color: var(--muted); }
+  .row3 { display: grid; grid-template-columns: 38px 1fr 46px; gap: 6px; align-items: center; font-size: .76rem; }
+  .track { height: 7px; background: #edf1f5; border-radius: 4px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 4px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+  .fill.malignant { background: var(--mal); } .fill.premalignant { background: var(--pre); } .fill.benign { background: var(--ben); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 6px; }
+  .chip { font-size: .68rem; font-weight: 700; padding: 2px 6px; border-radius: 5px; background: #f1f4f8; color: #475569; }
+  .chip.hi { background: #e0f2fe; color: #0369a1; }
+
+  .matrix-wrap { margin-top: 18px; overflow-x: auto; }
+  table.mx { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: .82rem; }
+  .mx th { font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); font-weight: 800; padding: 4px 6px; text-align: center; }
+  .mx th:first-child, .mx td:first-child { text-align: left; }
+  .mx td { padding: 6px 8px; border-radius: 6px; text-align: center; }
+  .mx td.cls { font-weight: 700; white-space: nowrap; }
+  .mx td.cls small { color: var(--muted); font-weight: 500; }
+  .mx tr.gtrow td.cls { color: #1d4ed8; }
+  .mx td.top { outline: 2px solid var(--ink); outline-offset: -2px; font-weight: 800; }
+  .mx .ens { opacity: .85; border-left: 2px dashed #cbd5e1; }
+  .note { font-size: .74rem; color: var(--muted); margin-top: 6px; }
+
+  .loading { position: relative; }
+  .loading::after { content: ""; position: absolute; inset: 0; background: rgba(243,245,248,.55); border-radius: var(--radius); }
+  .spin { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: s .7s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  svg.lucide { width: 1.05em; height: 1.05em; vertical-align: -0.17em; flex: none; }
+  .logo-mark svg.lucide { width: 20px; height: 20px; color: #0b1220; }
+  .big svg.lucide { width: 46px; height: 46px; color: var(--brand); stroke-width: 1.6; }
+  .hint-ic { display: block; margin: 0 auto 6px; width: 30px !important; height: 30px !important; color: var(--brand); }
+  .chev svg.lucide { width: 16px; height: 16px; }
+  .btn, .chip, .gt, .tag, .viewsw button, .hchip { display: inline-flex; align-items: center; gap: 5px; }
+  .run svg.lucide { width: 18px; height: 18px; }
+  footer { text-align: center; font-size: .76rem; color: var(--muted); padding: 0 20px 26px; }
+</style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
+<header>
+  <div class="hwrap">
+    <div class="logo">
+      <div class="logo-mark"><i data-lucide="scan-search"></i></div>
       <div>
-        <h1>Hệ Thống Phân Loại Tổn Thương Da — Demo 4 Mô Hình Nhóm</h1>
-        <p>Clin-MobileViT-S &nbsp;•&nbsp; DermNet (ResNet-18) &nbsp;•&nbsp; LG-EffNet E (EfficientNet-B2) &nbsp;•&nbsp; HMV-DenseNet-121 &nbsp;(Train 100% từ đầu, 8 lớp)</p>
+        <h1>Phân loại tổn thương da — So sánh 4 mô hình của nhóm</h1>
+        <p>8 lớp · ISIC 2019 + PAD-UFES-20 · tất cả train từ đầu, không pretrain</p>
       </div>
-      <div class="pill">Thiết bị: {{ device }} &nbsp;|&nbsp; 4 Mô Hình + Ensemble</div>
     </div>
-  </header>
+    <div class="hchips">
+      <span class="hchip"><i data-lucide="cpu"></i> {{ device }}</span>
+    </div>
+  </div>
+</header>
 
-  <main>
-    <!-- LEFT PANEL -->
-    <section class="card">
-      <h2>
-        1. Ảnh Tổn Thương Da
-        <button type="button" class="btn btn-outline btn-sm" onclick="resetForm()">Đặt lại</button>
-      </h2>
-
-      <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
-        <input id="fileInput" type="file" accept="image/*" style="display:none" onchange="handleFileSelect(event)" />
-        <img id="previewImg" src="" alt="Preview" style="display:none" />
-        <div id="dropHint">
-          <strong>Nhấn để chọn ảnh</strong> hoặc kéo thả ảnh vào đây<br />
-          <span style="font-size:0.78rem;color:var(--muted)">JPG / PNG (ảnh soi da hoặc ảnh chụp thường)</span>
-        </div>
+<main>
+  <!-- ======================= CỘT TRÁI ======================= -->
+  <aside class="card left">
+    <div class="pad">
+      <div class="step"><b>1</b> Ảnh <button class="btn sp" onclick="resetAll()"><i data-lucide="rotate-ccw"></i> Làm lại</button></div>
+      <div id="drop" class="drop" onclick="fileInput.click()">
+        <input id="fileInput" type="file" accept="image/*" hidden />
+        <img id="preview" alt="" hidden />
+        <div id="hint" class="hint"><i data-lucide="image-up" class="hint-ic"></i><strong>Kéo thả ảnh vào đây</strong>bấm để chọn file, hoặc dán ảnh bằng <span class="kbd">Ctrl</span>+<span class="kbd">V</span></div>
+        <div id="imgtag" class="imgtag"></div>
       </div>
 
-      {% if has_dataset %}
-      <div class="sample-bar">
-        <select id="sampleClass" style="max-width: 145px;">
-          <option value="ALL">Ngẫu nhiên (8 lớp)</option>
-          {% for c in classes %}
-          <option value="{{ c }}">{{ c }} — {{ class_info[c].en }}</option>
-          {% endfor %}
-        </select>
-        <button type="button" class="btn btn-outline" style="flex:1" onclick="loadRandomSample()">
-          🎲 Lấy ảnh mẫu (Val Fold 0)
+      {% if samples %}
+      <div class="filters" id="filters">
+        <button class="fchip on" data-c="ALL">Tất cả</button>
+        {% for c in classes %}<button class="fchip" data-c="{{ c }}" title="{{ class_info[c].vi }}">{{ c }}</button>{% endfor %}
+      </div>
+      <div class="gallery" id="gallery">
+        {% for s in samples %}
+        <button class="thumb" data-i="{{ loop.index0 }}" data-c="{{ s.label }}" title="{{ s.id }} · nhãn thật {{ s.label }} · {{ 'ảnh soi da' if s.meta.modality == 'dermoscopy' else 'ảnh điện thoại' }}">
+          <img src="/samples/{{ s.file }}" loading="lazy" alt="" /><span>{{ s.label }}</span>
         </button>
+        {% endfor %}
       </div>
+      <div class="note">Ảnh mẫu từ val fold 0.
+        {% if has_dataset %}<button class="btn" style="margin-left:4px" onclick="randomSample()"><i data-lucide="shuffle"></i> Ảnh ngẫu nhiên</button>{% endif %}</div>
       {% endif %}
+    </div>
 
-      <div id="gtBanner" class="gt-banner"></div>
-
-      <div class="section-sep">
-        <h2>2. Thông Tin Lâm Sàng (Metadata)</h2>
-        <div class="grid-2">
-          <div class="field">
-            <label for="modality">Loại ảnh</label>
-            <select id="modality">
-              <option value="dermoscopy">Soi da (Dermoscopy)</option>
-              <option value="clinical">Ảnh chụp thường (Clinical)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="age">Tuổi bệnh nhân</label>
-            <input id="age" type="number" min="0" max="110" placeholder="Để trống nếu không rõ" />
-          </div>
-          <div class="field">
-            <label for="sex">Giới tính</label>
-            <select id="sex">
-              <option value="unknown">Không rõ (unknown)</option>
-              <option value="male">Nam (male)</option>
-              <option value="female">Nữ (female)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="fitzpatrick">Loại da Fitzpatrick</label>
-            <select id="fitzpatrick">
-              <option value="">Không rõ</option>
-              <option value="1">Type I</option>
-              <option value="2">Type II</option>
-              <option value="3">Type III</option>
-              <option value="4">Type IV</option>
-              <option value="5">Type V</option>
-              <option value="6">Type VI</option>
-            </select>
-          </div>
+    <div class="sep pad">
+      <details id="metaBox">
+        <summary class="step"><b>2</b> Thông tin lâm sàng <span class="chev sp"><i data-lucide="chevron-right"></i></span></summary>
+        <div class="g2">
+          <div class="f"><label>Loại ảnh</label>
+            <select id="modality"><option value="dermoscopy">Soi da (dermoscopy)</option><option value="clinical">Điện thoại (clinical)</option></select></div>
+          <div class="f"><label>Tuổi</label><input id="age" type="number" min="0" max="110" placeholder="không rõ" /></div>
+          <div class="f"><label>Giới tính</label>
+            <select id="sex"><option value="unknown">Không rõ</option><option value="male">Nam</option><option value="female">Nữ</option></select></div>
+          <div class="f"><label>Fitzpatrick</label>
+            <select id="fitzpatrick"><option value="">Không rõ</option>{% for i in range(1,7) %}<option value="{{ i }}">Type {{ i }}</option>{% endfor %}</select></div>
         </div>
-
-        <div class="field" style="margin-top:9px;">
-          <label for="site">Vị trí tổn thương</label>
-          <select id="site">
-            <option value="unknown">Không rõ (unknown)</option>
-            {% for s in site_categories %}
-              {% if s != "unknown" %}<option value="{{ s }}">{{ s }}</option>{% endif %}
-            {% endfor %}
-          </select>
+        <div class="f" style="margin-top:8px"><label>Vị trí</label>
+          <select id="site"><option value="unknown">Không rõ</option>
+            {% for s in site_categories if s != "unknown" %}<option value="{{ s }}">{{ site_vi.get(s, s) }}</option>{% endfor %}</select></div>
+        <div class="f" style="margin-top:8px"><label>Triệu chứng</label></div>
+        <div class="g3">
+          {% set sym = {"itch": "Ngứa", "grew": "To lên", "hurt": "Đau", "changed": "Thay đổi", "bleed": "Chảy máu", "elevation": "Gồ lên"} %}
+          {% for s in symptom_cols %}
+          <div class="f"><label>{{ sym[s] }}</label>
+            <div class="seg3" data-sym="{{ s }}"><button data-v="-1" class="on">?</button><button data-v="0">Không</button><button data-v="1">Có</button></div></div>
+          {% endfor %}
         </div>
+      </details>
+      <div class="metasum" id="metaSum">Mặc định: soi da, chưa rõ thông tin</div>
+    </div>
 
-        <div style="margin-top:9px;">
-          <label style="display:block;font-size:0.74rem;font-weight:600;color:var(--muted);margin-bottom:4px;">Triệu chứng lâm sàng</label>
-          <div class="grid-3">
-            {% set sym_labels = {"itch": "Ngứa", "grew": "To lên", "hurt": "Đau", "changed": "Đổi màu/dạng", "bleed": "Chảy máu", "elevation": "Gồ lên"} %}
-            {% for s in symptom_cols %}
-            <div class="field">
-              <label for="sym_{{ s }}">{{ sym_labels[s] }}</label>
-              <select id="sym_{{ s }}">
-                <option value="-1">Không rõ</option>
-                <option value="0">Không</option>
-                <option value="1">Có</option>
-              </select>
-            </div>
-            {% endfor %}
-          </div>
+    <div class="sep pad">
+      <div class="step"><b>3</b> Chạy mô hình</div>
+      <div class="mpick">
+        {% for m in models %}
+        <label><input type="checkbox" class="mchk" value="{{ m.id }}" checked /><span class="dot" style="background:{{ m.color }}"></span>{{ m.short_name }}</label>
+        {% endfor %}
+      </div>
+      <div class="opts">
+        <label title="Bản đồ nhiệt cho biết vùng ảnh mô hình dựa vào để ra quyết định"><input id="useCam" type="checkbox" checked /> Grad-CAM</label>
+        <label title="Xoay/lật 8 hướng rồi lấy trung bình. Kết quả test trong báo cáo KHÔNG dùng TTA."><input id="useTta" type="checkbox" /> TTA ×8</label>
+      </div>
+      <button id="runBtn" class="run" onclick="run()"><i data-lucide="sparkles"></i><span id="runTxt">Phân tích</span><span class="kbd">Enter</span></button>
+    </div>
+  </aside>
+
+  <!-- ======================= CỘT PHẢI ======================= -->
+  <section class="card pad" id="right">
+    <div id="err" class="err"></div>
+
+    <div id="empty" class="empty">
+      <div class="big"><i data-lucide="microscope"></i></div>
+      <h3>Chọn một ảnh để bắt đầu</h3>
+      <div>Cả 4 mô hình chạy trên cùng ảnh và cùng metadata, kết quả hiện cạnh nhau.</div>
+      <div class="steps3">
+        <div><b>1</b>Bấm một ảnh mẫu<br/>hoặc kéo ảnh vào</div>
+        <div><b>2</b>(Tùy chọn) sửa<br/>thông tin lâm sàng</div>
+        <div><b>3</b>Bấm Phân tích<br/>hoặc nhấn Enter</div>
+      </div>
+    </div>
+
+    <div id="result" hidden>
+      <div id="hero" class="hero"></div>
+
+      <div class="toolbar">
+        <span class="legend" id="legend"></span>
+        <div class="viewsw" id="viewsw">
+          <button data-v="orig"><i data-lucide="image"></i> Ảnh gốc</button>
+          <button data-v="mask"><i data-lucide="scan-line"></i> Vùng tổn thương</button>
+          <button data-v="cam" class="on"><i data-lucide="flame"></i> Grad-CAM</button>
         </div>
       </div>
+      <div class="grid4" id="cards"></div>
 
-      <div class="section-sep">
-        <label class="toggle-row">
-          <span>Bật TTA×8 (Xoay/lật 8 góc — chậm hơn ~8 lần)</span>
-          <input id="useTta" type="checkbox" />
-        </label>
-
-        <button id="btnCompare" type="button" class="btn btn-compare" onclick="runPredict('compare_all')">
-          ⚡ So Sánh Cả 4 Mô Hình + Ensemble
-        </button>
-
-        <div style="display:flex;gap:8px;margin-top:9px;">
-          <select id="singleModel" style="flex:1;">
-            {% for m in models %}
-            <option value="{{ m.id }}">{{ m.name }} ({{ m.img_size }}px)</option>
-            {% endfor %}
-          </select>
-          <button id="btnSingle" type="button" class="btn btn-outline" onclick="runPredict('single')">
-            Chạy riêng 1 model
-          </button>
-        </div>
+      <div class="matrix-wrap">
+        <div class="toolbar"><h3>Xác suất 8 lớp (%)</h3></div>
+        <table class="mx" id="matrix"></table>
+        <div class="note">Viền đậm: lớp top-1. Cột trung bình chỉ để tham khảo.</div>
       </div>
-    </section>
+    </div>
+  </section>
+</main>
+<footer>Demo đồ án môn học — <b>không thay thế</b> chẩn đoán của bác sĩ da liễu.</footer>
 
-    <!-- RIGHT PANEL -->
-    <section class="card">
-      <h2 id="resultHeader">Kết Quả Phân Tích</h2>
-      <div id="errorBox" class="error-box"></div>
+<script src="/static/lucide.min.js"></script>
+<script>
+const icons = () => window.lucide && lucide.createIcons({ attrs: { "stroke-width": 2 } });
+const CLASSES = {{ classes|tojson }};
+const INFO = {{ class_info|tojson }};
+const SAMPLES = {{ samples|tojson }};
+const SITE_VI = {{ site_vi|tojson }};
+const SYMS = {{ symptom_cols|tojson }};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-      <div id="emptyState" class="empty-state">
-        <div style="font-size:2.5rem;margin-bottom:8px;">🩺</div>
-        <strong>Sẵn sàng demo cả 4 mô hình của nhóm</strong>
-        <p style="font-size:0.86rem;max-width:460px;margin:8px auto 0;">
-          Chọn ảnh tổn thương da (hoặc bấm <strong>"Lấy ảnh mẫu (Val Fold 0)"</strong>), sau đó bấm
-          <strong>"⚡ So Sánh Cả 4 Mô Hình + Ensemble"</strong> để xem trực diện dự đoán, bản đồ phân vùng và tốc độ suy luận của cả 4 kiến trúc.
-        </p>
-      </div>
+let file = null, sampleId = "", truth = null, view = "cam", last = null;
 
-      <div id="resultPanel" style="display:none;">
-        <!-- HERO (Ensemble in compare_all, or Single model top-1) -->
-        <div id="resultHero" class="result-hero">
-          <div>
-            <span id="heroLabel" style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);"></span>
-            <div style="margin-top:4px;"><span id="riskBadge" class="badge"></span></div>
-            <h3 id="topTitle" style="margin:6px 0 2px;font-size:1.2rem;"></h3>
-            <div id="topDesc" style="font-size:0.84rem;color:var(--muted);"></div>
-          </div>
-          <div style="text-align:right;">
-            <div id="topProb" class="big-prob"></div>
-            <div id="topSub" style="font-size:0.76rem;color:var(--muted);">Độ tin cậy</div>
+/* ---------- chọn ảnh ---------- */
+const drop = $("drop"), fileInput = $("fileInput");
+fileInput.onchange = (e) => e.target.files[0] && setFile(e.target.files[0]);
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && setFile(e.dataTransfer.files[0]); };
+document.addEventListener("paste", (e) => {
+  const it = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith("image/"));
+  if (it) setFile(it.getAsFile());
+});
+
+function showPreview(src, tags) {
+  $("preview").src = src; $("preview").hidden = false; $("hint").hidden = true;
+  $("imgtag").innerHTML = tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("");
+}
+function setFile(f) {
+  file = f; sampleId = ""; truth = null; markThumb(-1);
+  const r = new FileReader();
+  r.onload = async (ev) => {
+    const tags = [f.name || "Ảnh dán"];
+    try {
+      const d = await (await fetch(`/api/lookup?name=${encodeURIComponent(f.name || "")}`)).json();
+      if (d.label) { truth = d.label; tags.push(`Nhãn thật: ${d.label}`); }
+      if (d.meta) { setMeta(d.meta); tags.push("✓ Metadata tự điền"); }
+      else { setMeta({}); $("metaBox").open = true; }
+    } catch (_) {}
+    showPreview(ev.target.result, tags); run();
+  };
+  r.readAsDataURL(f);
+}
+function loadSample(i) {
+  const s = SAMPLES[i];
+  file = null; sampleId = s.id; truth = s.label; markThumb(i);
+  showPreview(`/samples/${s.file}`, [`Nhãn thật: ${s.label}`, s.meta.modality === "dermoscopy" ? "Soi da" : "Điện thoại"]);
+  setMeta(s.meta); run();
+}
+async function randomSample() {
+  const c = document.querySelector(".fchip.on")?.dataset.c || "ALL";
+  try {
+    const r = await fetch(`/api/random_sample?class_name=${c}`); const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    file = null; sampleId = d.id; truth = d.label; markThumb(-1);
+    showPreview(d.preview_url, [`Nhãn thật: ${d.label}`, d.meta.modality === "dermoscopy" ? "Soi da" : "Điện thoại"]);
+    setMeta(d.meta); run();
+  } catch (e) { showErr(e.message); }
+}
+function markThumb(i) { document.querySelectorAll(".thumb").forEach((t) => t.classList.toggle("sel", +t.dataset.i === i)); }
+document.querySelectorAll(".thumb").forEach((t) => (t.onclick = () => loadSample(+t.dataset.i)));
+document.querySelectorAll(".fchip").forEach((b) => (b.onclick = () => {
+  document.querySelectorAll(".fchip").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".thumb").forEach((t) => (t.hidden = b.dataset.c !== "ALL" && t.dataset.c !== b.dataset.c));
+}));
+
+/* ---------- metadata ---------- */
+document.querySelectorAll(".seg3").forEach((g) => g.querySelectorAll("button").forEach((b) => (b.onclick = (e) => {
+  e.preventDefault(); g.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); metaSummary();
+})));
+["modality", "age", "sex", "site", "fitzpatrick"].forEach((id) => $(id).addEventListener("change", metaSummary));
+function symVal(s) { return document.querySelector(`.seg3[data-sym="${s}"] .on`).dataset.v; }
+function setSym(s, v) { document.querySelectorAll(`.seg3[data-sym="${s}"] button`).forEach((b) => b.classList.toggle("on", b.dataset.v === String(v))); }
+function setMeta(m) {
+  $("modality").value = m.modality || "dermoscopy"; $("age").value = m.age || ""; $("sex").value = m.sex || "unknown";
+  $("site").value = [...$("site").options].some((o) => o.value === m.site) ? m.site : "unknown";
+  $("fitzpatrick").value = m.fitzpatrick || "";
+  SYMS.forEach((s) => setSym(s, m[s] ?? "-1")); metaSummary();
+}
+function noMeta() { return !$("age").value && $("sex").value === "unknown" && $("site").value === "unknown"; }
+function metaSummary() {
+  const p = [$("modality").value === "dermoscopy" ? "Soi da" : "Điện thoại"];
+  if ($("age").value) p.push(`${$("age").value} tuổi`);
+  if ($("sex").value !== "unknown") p.push($("sex").value === "male" ? "Nam" : "Nữ");
+  if ($("site").value !== "unknown") p.push(SITE_VI[$("site").value] || $("site").value);
+  const yes = SYMS.filter((s) => symVal(s) === "1").length; if (yes) p.push(`${yes} triệu chứng`);
+  $("metaSum").textContent = p.join(" · ");
+}
+
+/* ---------- chạy ---------- */
+async function run() {
+  hideErr();
+  if (!file && !sampleId) return showErr("Hãy chọn một ảnh mẫu hoặc tải ảnh lên trước.");
+  const models = [...document.querySelectorAll(".mchk:checked")].map((c) => c.value);
+  if (!models.length) return showErr("Chọn ít nhất một mô hình.");
+  const fd = new FormData();
+  if (file) fd.append("image", file); else fd.append("sample_id", sampleId);
+  fd.append("models", models.join(","));
+  fd.append("use_tta", $("useTta").checked); fd.append("use_cam", $("useCam").checked);
+  ["modality", "age", "sex", "site", "fitzpatrick"].forEach((id) => fd.append(id, $(id).value));
+  SYMS.forEach((s) => fd.append(s, symVal(s)));
+
+  const btn = $("runBtn"); btn.disabled = true;
+  $("runTxt").innerHTML = `<span class="spin"></span>`; $("right").classList.add("loading");
+  try {
+    const r = await fetch("/api/predict", { method: "POST", body: fd }); const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Lỗi dự đoán");
+    last = d; render(d);
+  } catch (e) { showErr(e.message); }
+  finally { btn.disabled = false; $("runTxt").textContent = "Phân tích"; $("right").classList.remove("loading"); }
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(document.activeElement.tagName)) run();
+  if (last && ["1", "2", "3"].includes(e.key) && document.activeElement.tagName !== "INPUT") setView(["orig", "mask", "cam"][+e.key - 1]);
+});
+
+/* ---------- hiển thị ---------- */
+function render(d) {
+  $("empty").hidden = true; $("result").hidden = false;
+  const c = d.consensus, n = d.models.length;
+  const pips = d.models.map((m) => `<span class="pip" title="${esc(m.short_name)}: ${m.top_class.code}" style="background:${m.top_class.code === c.code ? m.color : "#dbe2ea"}"></span>`).join("");
+  const title = n === 1 ? `Kết quả của ${esc(d.models[0].short_name)}` : (c.votes === n ? `Cả ${n} mô hình thống nhất` : c.votes > n / 2 ? "Đa số mô hình chọn" : "Các mô hình chưa thống nhất, nhiều phiếu nhất");
+  let gt = "";
+  if (truth) {
+    const ok = d.models.filter((m) => m.top_class.code === truth).length;
+    gt = `<div class="gt"><i data-lucide="target"></i> Nhãn thật: <b>${truth}</b> — ${esc(INFO[truth].vi)} · ${ok}/${n} mô hình đoán đúng</div>`;
+  }
+  $("hero").className = `hero ${c.risk}`;
+  $("hero").innerHTML = `
+    <div>
+      <div class="eyebrow">${title}</div>
+      <h2>${c.code} — ${esc(c.vi)} <small>${esc(c.en)}</small></h2>
+      <span class="badge ${c.risk}">${esc(c.risk_vi)}</span>
+      <p>${esc(c.desc)}</p>${gt}${noMeta() ? `<div class="gt" style="background:#fffbeb;color:#92400e;border-color:#fde68a"><i data-lucide="triangle-alert"></i> Chưa có thông tin lâm sàng</div>` : ""}
+    </div>
+    <div class="votes">
+      
+      <div class="n num">${c.votes}<small>/${n}</small></div>
+      <div class="pips">${pips}</div>
+      <div class="note num">${d.total_ms} ms${d.use_tta ? " · TTA×8" : ""}</div>
+    </div>`;
+
+  const fastest = Math.min(...d.models.map((m) => m.inference_ms));
+  $("cards").innerHTML = d.models.map((m) => {
+    const t = m.top_class;
+    const verdict = truth ? `<span class="tag verdict" style="background:${t.code === truth ? "#059669" : "#dc2626"}">${t.code === truth ? `<i data-lucide="check"></i> Đúng` : `<i data-lucide="x"></i> Sai`}</span>` : "";
+    const bars = m.predictions.slice(0, 3).map((p) => `
+      <div class="row3"><b>${p.code}</b><div class="track"><div class="fill ${p.risk}" style="width:0" data-w="${Math.max(p.prob, 1.5)}"></div></div><span class="num" style="text-align:right">${p.prob.toFixed(1)}%</span></div>`).join("");
+    return `
+      <div class="mcard ${t.code === c.code && n > 1 ? "agree" : ""}">
+        <div class="mhead" style="border-top-color:${m.color}">
+          <div class="mname"><span class="dot" style="background:${m.color}"></span>${esc(m.short_name)}</div>
+        </div>
+        <div class="mimg"><img data-orig="${d.original}" data-mask="${m.mask_overlay || d.original}" data-cam="${m.cam_overlay || d.original}" alt="" />
+${verdict}</div>
+        <div class="mbody">
+          <div class="mtop" title="${esc(t.vi)}"><span class="code">${t.code}</span><span class="vi">${esc(t.vi)}</span><span class="p num">${t.prob.toFixed(0)}%</span></div>
+          ${bars}
+          <div class="chips">
+            <span class="chip" title="${esc(m.backbone)}"><i data-lucide="layers"></i> ${m.params_m}M</span><span class="chip"><i data-lucide="scan"></i> ${m.img_size}px</span>
+            <span class="chip ${m.inference_ms === fastest && n > 1 ? "hi" : ""} num"><i data-lucide="timer"></i> ${m.inference_ms} ms</span>
+            ${m.test_bacc_ref && m.test_bacc_ref !== "—" ? `<span class="chip">BAcc test ${m.test_bacc_ref}</span>` : `<span class="chip">BAcc val ${m.val_bacc_ref}</span>`}
           </div>
         </div>
+      </div>`;
+  }).join("");
+  requestAnimationFrame(() => document.querySelectorAll(".fill[data-w]").forEach((f) => (f.style.width = f.dataset.w + "%")));
+  const hasCam = d.models.some((m) => m.cam_overlay);
+  document.querySelector('#viewsw [data-v="cam"]').hidden = !hasCam;
+  setView(hasCam ? view : view === "cam" ? "mask" : view);
 
-        <div id="gtCompare" style="display:none;margin-bottom:14px;padding:10px 12px;border-radius:10px;font-size:0.85rem;font-weight:600;"></div>
+  // bảng xác suất
+  const cols = d.models.map((m) => ({ name: m.short_name, color: m.color, probs: m.probs, top: m.top_class.code }));
+  if (d.ensemble) cols.push({ name: "Trung bình", color: "#94a3b8", probs: d.ensemble.probs, top: d.ensemble.top_class.code, ens: true });
+  const cell = (v) => `background:rgba(15,118,110,${(Math.min(v, 100) / 100) * 0.85 + 0.03});color:${v > 55 ? "#fff" : "inherit"}`;
+  $("matrix").innerHTML = `<tr><th>Lớp</th>${cols.map((k) => `<th class="${k.ens ? "ens" : ""}"><span class="dot" style="display:inline-block;background:${k.color}"></span> ${esc(k.name)}</th>`).join("")}</tr>` +
+    CLASSES.map((cl) => `<tr class="${cl === truth ? "gtrow" : ""}"><td class="cls">${cl === truth ? `<i data-lucide="target"></i> ` : ""}${cl} <small>${esc(INFO[cl].vi)}</small></td>${cols.map((k) =>
+      `<td class="num ${k.top === cl ? "top" : ""} ${k.ens ? "ens" : ""}" style="${cell(k.probs[cl])}">${k.probs[cl].toFixed(1)}</td>`).join("")}</tr>`).join("");
+  icons();
+}
 
-        <!-- 4-MODEL COMPARISON GRID -->
-        <div id="compareSection" style="display:none;">
-          <h3 style="margin:0 0 10px;font-size:0.95rem;">So sánh trực diện 4 mô hình (cùng 1 ảnh &amp; metadata)</h3>
-          <div id="compareGrid" class="compare-grid"></div>
-        </div>
+function setView(v) {
+  view = v;
+  document.querySelectorAll("#viewsw button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll(".mimg img").forEach((img) => (img.src = img.dataset[v]));
+  $("legend").innerHTML = v === "cam" ? `thấp <span class="jet"></span> cao` : v === "mask" ? `<span style="color:#ca8a04">━</span> mask ≥ 0.5` : "";
+}
+document.querySelectorAll("#viewsw button").forEach((b) => (b.onclick = () => setView(b.dataset.v)));
 
-        <!-- PROBABILITY BARS -->
-        <h3 id="barsTitle" style="margin:0 0 10px;font-size:0.95rem;">Phân bố xác suất 8 lớp</h3>
-        <div id="probBars"></div>
-
-        <!-- SINGLE-MODEL VISUALS -->
-        <div id="singleVisuals" class="section-sep" style="display:none;">
-          <h3 style="margin:0 0 6px;font-size:0.95rem;">Tiền xử lý &amp; Bản đồ phân vùng tổn thương</h3>
-          <div class="visuals-grid">
-            <div class="vis-box"><img id="visOrig" src="" alt="Original" /><span>Ảnh gốc (192×192)</span></div>
-            <div class="vis-box"><img id="visSog" src="" alt="Shades of Gray" /><span>Shades of Gray</span></div>
-            <div class="vis-box"><img id="visMask" src="" alt="Mask" /><span>Vùng tổn thương dự đoán</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    ⚠️ <strong>Lưu ý học thuật:</strong> Ứng dụng phục vụ demo đồ án môn học, <strong>không thay thế</strong> chẩn đoán của bác sĩ chuyên khoa da liễu.
-  </footer>
-
-  <script>
-    let selectedFile = null;
-    let currentSampleId = "";
-    let currentGroundTruth = null;
-
-    const dropzone = document.getElementById("dropzone");
-    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
-    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
-    dropzone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropzone.classList.remove("dragover");
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) setUploadedFile(e.dataTransfer.files[0]);
-    });
-
-    function handleFileSelect(e) {
-      if (e.target.files && e.target.files[0]) setUploadedFile(e.target.files[0]);
-    }
-
-    function setUploadedFile(file) {
-      selectedFile = file;
-      currentSampleId = "";
-      currentGroundTruth = null;
-      document.getElementById("gtBanner").style.display = "none";
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = document.getElementById("previewImg");
-        img.src = ev.target.result;
-        img.style.display = "block";
-        document.getElementById("dropHint").innerHTML = `<span style="font-size:0.78rem;color:var(--muted)">Đã chọn: ${file.name} (nhấn để đổi)</span>`;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function loadRandomSample() {
-      hideError();
-      const cls = document.getElementById("sampleClass").value;
-      try {
-        const res = await fetch(`/api/random_sample?class_name=${encodeURIComponent(cls)}`);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Lỗi lấy ảnh mẫu");
-
-        selectedFile = null;
-        document.getElementById("fileInput").value = "";
-        currentSampleId = data.sample_id;
-        currentGroundTruth = data.ground_truth;
-
-        const img = document.getElementById("previewImg");
-        img.src = data.preview_url;
-        img.style.display = "block";
-        document.getElementById("dropHint").innerHTML = `<span style="font-size:0.78rem;color:var(--muted)">Ảnh mẫu: <strong>${data.sample_id}</strong> (${data.source})</span>`;
-
-        const m = data.metadata;
-        document.getElementById("modality").value = m.modality || "dermoscopy";
-        document.getElementById("age").value = m.age || "";
-        document.getElementById("sex").value = m.sex || "unknown";
-        document.getElementById("site").value = m.site || "unknown";
-        document.getElementById("fitzpatrick").value = m.fitzpatrick || "";
-        for (const s of ["itch", "grew", "hurt", "changed", "bleed", "elevation"]) {
-          document.getElementById(`sym_${s}`).value = m[s] ?? "-1";
-        }
-
-        const gt = data.ground_truth;
-        const gtBanner = document.getElementById("gtBanner");
-        gtBanner.innerHTML = `🎯 <strong>Nhãn thật (Val Fold 0):</strong> ${gt.code} — ${gt.vi} (${gt.en})`;
-        gtBanner.style.display = "block";
-      } catch (err) {
-        showError(err.message);
-      }
-    }
-
-    function resetForm() {
-      selectedFile = null;
-      currentSampleId = "";
-      currentGroundTruth = null;
-      document.getElementById("fileInput").value = "";
-      document.getElementById("previewImg").style.display = "none";
-      document.getElementById("dropHint").innerHTML = `<strong>Nhấn để chọn ảnh</strong> hoặc kéo thả ảnh vào đây<br /><span style="font-size:0.78rem;color:var(--muted)">JPG / PNG (ảnh soi da hoặc ảnh chụp thường)</span>`;
-      document.getElementById("gtBanner").style.display = "none";
-      document.getElementById("modality").value = "dermoscopy";
-      document.getElementById("age").value = "";
-      document.getElementById("sex").value = "unknown";
-      document.getElementById("site").value = "unknown";
-      document.getElementById("fitzpatrick").value = "";
-      for (const s of ["itch", "grew", "hurt", "changed", "bleed", "elevation"]) {
-        document.getElementById(`sym_${s}`).value = "-1";
-      }
-      document.getElementById("resultPanel").style.display = "none";
-      document.getElementById("emptyState").style.display = "block";
-      hideError();
-    }
-
-    async function runPredict(mode) {
-      hideError();
-      if (!selectedFile && !currentSampleId) {
-        showError("Vui lòng chọn một ảnh hoặc bấm 'Lấy ảnh mẫu (Val Fold 0)' trước.");
-        return;
-      }
-
-      const b1 = document.getElementById("btnCompare");
-      const b2 = document.getElementById("btnSingle");
-      b1.disabled = true; b2.disabled = true;
-      b1.textContent = mode === "compare_all" ? "⏳ Đang chạy cả 4 mô hình (lần đầu nạp checkpoint)..." : "⚡ So Sánh Cả 4 Mô Hình + Ensemble";
-
-      const fd = new FormData();
-      if (selectedFile) fd.append("image", selectedFile);
-      if (currentSampleId) fd.append("sample_id", currentSampleId);
-      fd.append("mode", mode);
-      fd.append("model_id", document.getElementById("singleModel").value);
-      fd.append("use_tta", document.getElementById("useTta").checked ? "true" : "false");
-      fd.append("modality", document.getElementById("modality").value);
-      fd.append("age", document.getElementById("age").value);
-      fd.append("sex", document.getElementById("sex").value);
-      fd.append("site", document.getElementById("site").value);
-      fd.append("fitzpatrick", document.getElementById("fitzpatrick").value);
-      for (const s of ["itch", "grew", "hurt", "changed", "bleed", "elevation"]) {
-        fd.append(s, document.getElementById(`sym_${s}`).value);
-      }
-
-      try {
-        const res = await fetch("/api/predict", { method: "POST", body: fd });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Lỗi dự đoán");
-        renderResult(data);
-      } catch (err) {
-        showError(err.message);
-      } finally {
-        b1.disabled = false; b2.disabled = false;
-        b1.textContent = "⚡ So Sánh Cả 4 Mô Hình + Ensemble";
-      }
-    }
-
-    function renderResult(data) {
-      document.getElementById("emptyState").style.display = "none";
-      document.getElementById("resultPanel").style.display = "block";
-
-      const isCompare = data.mode === "compare_all" && data.ensemble;
-      const heroData = isCompare ? data.ensemble : data.models[0];
-      const top = heroData.top_class;
-
-      const hero = document.getElementById("resultHero");
-      hero.className = `result-hero ${top.risk}`;
-      document.getElementById("heroLabel").textContent = isCompare
-        ? `🏆 Kết Quả Tổng Hợp Ensemble (Trung bình 4 mô hình — Tổng ${data.ensemble.total_ms} ms)`
-        : `🔬 Kết Quả Mô Hình: ${data.models[0].name} (${data.models[0].inference_ms} ms)`;
-
-      const badge = document.getElementById("riskBadge");
-      badge.className = `badge ${top.risk}`;
-      badge.textContent = top.risk_vi;
-
-      document.getElementById("topTitle").textContent = `${top.code} — ${top.vi} (${top.en})`;
-      document.getElementById("topDesc").textContent = top.desc;
-      document.getElementById("topProb").textContent = `${top.prob.toFixed(1)}%`;
-
-      const gtCompare = document.getElementById("gtCompare");
-      if (currentGroundTruth) {
-        const isCorrect = top.code === currentGroundTruth.code;
-        gtCompare.style.display = "block";
-        gtCompare.style.background = isCorrect ? "#ecfdf5" : "#fef2f2";
-        gtCompare.style.color = isCorrect ? "#065f46" : "#991b1b";
-        gtCompare.style.border = `1px solid ${isCorrect ? "#a7f3d0" : "#fecaca"}`;
-        gtCompare.innerHTML = isCorrect
-          ? `✅ ${isCompare ? "Ensemble 4 mô hình" : data.models[0].short_name} dự đoán CHÍNH XÁC nhãn thật (${currentGroundTruth.code} — ${currentGroundTruth.vi})`
-          : `❌ Lệch so với nhãn thật: Nhãn thật là <strong>${currentGroundTruth.code} — ${currentGroundTruth.vi}</strong>`;
-      } else {
-        gtCompare.style.display = "none";
-      }
-
-      const compareSec = document.getElementById("compareSection");
-      const singleVis = document.getElementById("singleVisuals");
-
-      if (isCompare) {
-        compareSec.style.display = "block";
-        singleVis.style.display = "none";
-        document.getElementById("barsTitle").textContent = "Phân bố xác suất 8 lớp (Ensemble trung bình 4 mô hình)";
-
-        const fastestMs = Math.min(...data.models.map(m => m.inference_ms));
-        const grid = document.getElementById("compareGrid");
-        grid.innerHTML = data.models.map(m => {
-          const mt = m.top_class;
-          const gtMark = currentGroundTruth
-            ? (mt.code === currentGroundTruth.code ? " ✅" : " ❌")
-            : "";
-          const isFastest = m.inference_ms === fastestMs;
-          const top3 = m.predictions.slice(0, 3).map(p => `
-            <div class="mini-row">
-              <strong>${p.code}</strong>
-              <div class="bar-track"><div class="bar-fill ${p.risk}" style="width:${Math.max(p.prob, 2)}%"></div></div>
-              <div style="text-align:right">${p.prob.toFixed(1)}%</div>
-            </div>
-          `).join("");
-
-          return `
-            <div class="model-card" style="border-top: 3px solid ${m.color};">
-              <div class="model-card-header">
-                <div>
-                  <div class="model-title">${m.name}</div>
-                  <div class="model-sub">${m.backbone}</div>
-                </div>
-                <span class="badge ${mt.risk}">${mt.code} ${mt.prob.toFixed(1)}%${gtMark}</span>
-              </div>
-              <div class="model-body">
-                <img src="${m.mask_overlay || data.visuals.original}" alt="${m.short_name} mask" title="Bản đồ phân vùng tổn thương của ${m.short_name}" />
-                <div>
-                  <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px;">${mt.vi}</div>
-                  ${top3}
-                </div>
-              </div>
-              <div class="chip-row">
-                <span class="chip">${m.params_m}M params</span>
-                <span class="chip">${m.img_size}×${m.img_size}px</span>
-                <span class="chip ${isFastest ? "fast" : ""}">⏱ ${m.inference_ms} ms${isFastest ? " (Nhanh nhất)" : ""}</span>
-              </div>
-            </div>
-          `;
-        }).join("");
-      } else {
-        compareSec.style.display = "none";
-        singleVis.style.display = "block";
-        document.getElementById("barsTitle").textContent = `Phân bố xác suất 8 lớp — ${data.models[0].name}`;
-        document.getElementById("visOrig").src = data.visuals.original;
-        document.getElementById("visSog").src = data.visuals.sog;
-        document.getElementById("visMask").src = data.models[0].mask_overlay || data.visuals.original;
-      }
-
-      document.getElementById("probBars").innerHTML = heroData.predictions.map(p => `
-        <div class="prob-row" title="${p.vi} (${p.en})">
-          <strong>${p.code}</strong>
-          <div>
-            <div style="font-size:0.74rem;color:var(--muted);margin-bottom:2px;">${p.vi}</div>
-            <div class="bar-track"><div class="bar-fill ${p.risk}" style="width:${Math.max(p.prob, 1.2)}%"></div></div>
-          </div>
-          <div style="text-align:right;font-weight:600;">${p.prob.toFixed(1)}%</div>
-        </div>
-      `).join("");
-    }
-
-    function showError(msg) {
-      const box = document.getElementById("errorBox");
-      box.textContent = msg;
-      box.style.display = "block";
-    }
-    function hideError() {
-      document.getElementById("errorBox").style.display = "none";
-    }
-  </script>
+function resetAll() {
+  file = null; sampleId = ""; truth = null; last = null; markThumb(-1); fileInput.value = "";
+  $("preview").hidden = true; $("hint").hidden = false; $("imgtag").innerHTML = "";
+  setMeta({}); $("result").hidden = true; $("empty").hidden = false; hideErr();
+}
+function showErr(m) { $("err").textContent = m; $("err").style.display = "block"; }
+function hideErr() { $("err").style.display = "none"; }
+metaSummary();
+icons();
+</script>
 </body>
 </html>

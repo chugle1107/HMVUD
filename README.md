@@ -15,8 +15,9 @@
 # 1. Cài thư viện (Python 3.10+)
 pip install -r requirements.txt
 
-# 2. Chạy web demo
+# 2. Chạy web demo (nạp + làm nóng cả 4 mô hình lúc khởi động)
 python app.py
+# hoặc cho máy khác cùng Wi-Fi mở được:  python app.py --lan
 ```
 
 Sau khi hiện dòng `Ready! Open http://127.0.0.1:5000 in your browser.`, mở trình duyệt và truy cập **http://127.0.0.1:5000**.
@@ -25,3 +26,11 @@ Sau khi hiện dòng `Ready! Open http://127.0.0.1:5000 in your browser.`, mở 
 - Không cần tải bộ dữ liệu `dermnet_dataset_384_v1` vẫn chạy demo bằng cách tải ảnh bất kỳ từ máy lên.
 - Nếu muốn bật thêm nút **"🎲 Lấy ảnh mẫu (Val Fold 0)"**, chỉ cần giải nén thư mục `dermnet_dataset_384_v1` đặt ngay bên trong thư mục này (hoặc cùng cấp với thư mục này).
 - Ứng dụng phục vụ mục đích demo nghiên cứu học thuật, không thay thế chẩn đoán y khoa.
+
+## Tính năng
+- **Thư viện 24 ảnh mẫu** (3 ảnh/lớp, lấy từ val fold 0, không dùng ảnh test) có sẵn trong `samples/`: bấm là chạy, metadata thật được điền tự động, có nhãn thật để so ✓/✗.
+- Kéo thả, chọn file hoặc **dán ảnh (Ctrl+V)**; tự xoay đúng chiều ảnh điện thoại (EXIF).
+- **Đồng thuận k/4 mô hình**, 4 thẻ mô hình cạnh nhau, chuyển đồng loạt **Ảnh gốc / Vùng tổn thương / Grad-CAM** (phím 1-2-3).
+- **Bảng xác suất 8 lớp × 4 mô hình** dạng heatmap; cột trung bình chỉ để tham khảo.
+- Phím **Enter** để chạy; TTA×8 mặc định TẮT (khớp cách đánh giá test).
+- DermNet / LG-EffNet: tiền xử lý giống hệt `scripts/test_final.py` (Shades of Gray trên ảnh đầy đủ → resize 448), đã kiểm tra lệch tensor < 1e-6.
